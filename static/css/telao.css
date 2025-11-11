@@ -1,0 +1,165 @@
+/* --- ESTILOS ESPECÍFICOS PARA A PÁGINA DO TELÃO --- */
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    text-align: center;
+}
+
+.telao-container {
+    width: 100%;
+    max-width: 1400px;
+}
+
+/* MODIFICADO: Header agora usa flexbox para alinhar os itens */
+.placar-header {
+    margin-bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 24px; /* Espaçamento entre logo e indicador */
+}
+
+.telao-logo {
+    height: 40px;
+    filter: brightness(0) invert(1); /* Logo branca por padrão */
+}
+body.light-mode .telao-logo {
+    filter: none; /* Logo original no modo claro */
+}
+
+.live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    border-radius: 50px;
+    background-color: #ff3b3b;
+    color: white;
+    font-weight: 700;
+    font-family: var(--font-family-mono);
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    letter-spacing: 0.05em;
+}
+
+.live-indicator .fa-circle {
+    font-size: 0.7em;
+    animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+.main-event-pane {
+    padding: clamp(2rem, 6vw, 5rem);
+}
+
+.pane-title {
+    font-family: var(--font-family-mono);
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-weight: 700;
+    margin-bottom: 40px;
+    color: var(--color-text);
+}
+
+.versus-scoreboard {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 20px;
+}
+
+.team {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.team-name {
+    font-size: clamp(2rem, 7vw, 5rem);
+    font-weight: 700;
+    font-family: var(--font-family-sans);
+    color: var(--color-text);
+}
+
+.team-score {
+    font-size: clamp(6rem, 20vw, 12rem);
+    font-weight: 700;
+    font-family: var(--font-family-mono);
+    color: var(--color-accent);
+    line-height: 1;
+}
+
+.versus-separator {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 700;
+    color: #777;
+}
+body.light-mode .versus-separator {
+    color: #aaa;
+}
+
+.versus-info {
+    margin-top: 40px;
+    font-size: clamp(1rem, 3vw, 1.8rem);
+    font-weight: 700;
+    font-family: var(--font-family-mono);
+    color: #a0a0a0;
+}
+body.light-mode .versus-info {
+    color: #5f6368;
+}
+
+/* Botão de Tema Flutuante */
+.theme-toggle-telao {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--color-border);
+    cursor: pointer;
+    color: var(--color-text);
+    font-size: 1.2rem;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(5px);
+    z-index: 100;
+}
+body.light-mode .theme-toggle-telao {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.theme-toggle-telao:hover {
+    transform: scale(1.1);
+    background: rgba(255, 255, 255, 0.2);
+}
+body.light-mode .theme-toggle-telao:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .placar-header {
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+@media (max-width: 576px) {
+    .team-name {
+        font-size: clamp(1.5rem, 7vw, 5rem);
+    }
+    .team-score {
+        font-size: clamp(4rem, 20vw, 12rem);
+    }
+    .main-event-pane {
+        padding: clamp(1.5rem, 6vw, 5rem);
+    }
+}

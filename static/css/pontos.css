@@ -1,0 +1,119 @@
+/* Arquivo: static/css/pontos.css */
+
+body { background-color: transparent; }
+.pontos-section { padding: 40px clamp(1rem, 5vw, 4rem); animation: fadeIn 0.5s ease-out; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.page-header { text-align: center; margin-bottom: 40px; }
+.section-title { font-family: var(--font-family-mono); font-size: clamp(2.2rem, 5vw, 3rem); font-weight: 700; line-height: 1.2; color: var(--color-text); }
+.section-subtitle { font-family: var(--font-family-sans); font-size: 1.1rem; line-height: 1.6; color: #a0a0a0; margin-top: 16px; max-width: 65ch; margin-left: auto; margin-right: auto; }
+body.light-mode .section-subtitle { color: #3c4043; }
+
+.action-button { font-family: var(--font-family-sans); display: inline-flex; align-items: center; gap: 10px; color: #ffffff; padding: 12px 24px; border-radius: 50px; text-decoration: none; font-weight: 700; transition: all 0.3s ease; border: none; cursor: pointer; }
+.action-button:hover { transform: scale(1.05); filter: brightness(1.1); }
+.action-button.primary-button { background-color: var(--color-accent); box-shadow: 0 5px 20px rgba(0, 82, 212, 0.25); }
+
+.competitions-list-points-container { background: #1C1C1E; border-radius: 16px; border: 1px solid var(--color-border); padding: 32px; }
+body.light-mode .competitions-list-points-container { background: #FFFFFF; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05); }
+
+.competitions-points-table { width: 100%; border-collapse: collapse; font-family: var(--font-family-sans); color: var(--color-text); }
+.competitions-points-table th, .competitions-points-table td { padding: 16px; text-align: left; border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+.competitions-points-table th { font-weight: 700; text-transform: uppercase; font-size: 0.9rem; color: #a0a0a0; }
+body.light-mode .competitions-points-table th { color: #555; }
+.competitions-points-table tbody tr:hover { background-color: rgba(59, 130, 246, 0.1); }
+body.light-mode .competitions-points-table tbody tr:hover { background-color: rgba(0, 82, 212, 0.05); }
+
+.action-icon-button { background: none; border: none; color: #888; font-size: 1.1rem; margin: 0 5px; cursor: pointer; transition: all 0.2s ease; }
+body.light-mode .action-icon-button { color: #6c757d; }
+.action-icon-button:hover { transform: scale(1.2); }
+.manage-points-button:hover { color: var(--color-accent); }
+
+.round-selector { padding: 8px 12px; border-radius: 6px; border: 1px solid #444; background-color: #1f1f1f; color: var(--color-text); font-family: var(--font-family-sans); font-size: 0.9rem; min-width: 150px; transition: all 0.2s ease; cursor: pointer; }
+body.light-mode .round-selector { background-color: #ffffff; border-color: #ced4da; }
+.round-selector:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3); }
+body.light-mode .round-selector:focus { box-shadow: 0 0 0 2px rgba(0, 82, 212, 0.2); }
+.round-selector:disabled { background-color: #333; cursor: not-allowed; opacity: 0.7; }
+body.light-mode .round-selector:disabled { background-color: #e9ecef; }
+
+.toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #555; transition: .4s; border-radius: 28px; }
+body.light-mode .slider { background-color: #ccc; }
+.slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background-color: var(--color-accent); }
+input:checked + .slider:before { transform: translateX(22px); }
+
+/* Modais */
+.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(5px); justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #2c2c34; border: 1px solid var(--color-border); border-radius: 16px; padding: 30px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); position: relative; width: 90%; color: var(--color-text); }
+body.light-mode .modal-content { background: #FFFFFF; }
+.modal-content.large-modal-content { max-width: 900px; } /* Para acomodar a tabela de pontos */
+.modal-content h2 { font-family: var(--font-family-mono); font-size: 1.6rem; margin-bottom: 20px; text-align: center; }
+.close-button { color: #888; position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; transition: color 0.3s ease; }
+body.light-mode .close-button { color: #6c757d; }
+.close-button:hover { color: var(--color-accent); }
+.modal-actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+
+/* Accordion de Rodadas */
+.rounds-accordion-item { background-color: #1f1f1f; border: 1px solid #444; border-radius: 8px; margin-bottom: 15px; overflow: hidden; }
+body.light-mode .rounds-accordion-item { background-color: #f8f8f8; border-color: #e0e0e0; }
+
+.accordion-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; cursor: pointer; font-family: var(--font-family-sans); font-weight: 700; font-size: 1.1rem; background-color: #252526; transition: background-color 0.3s ease; }
+body.light-mode .accordion-header { background-color: #eef1f5; }
+.accordion-header:hover { background-color: #333; }
+body.light-mode .accordion-header:hover { background-color: #e0e4eb; }
+.accordion-header i { transition: transform 0.3s ease; }
+.accordion-header.active i { transform: rotate(90deg); }
+
+.accordion-content {
+    padding: 20px;
+    /* display: none; <-- REMOVIDO */
+    border-top: 1px solid #444;
+    overflow: hidden; /* Mantém ou adiciona */
+    /* Altura será controlada pelo JS */
+}
+body.light-mode .accordion-content { border-top-color: #e0e0e0; }
+
+/* Tabela dentro do Modal */
+.score-table-inside-modal { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.score-table-inside-modal th, .score-table-inside-modal td { padding: 10px 12px; text-align: center; border: 1px solid #444; vertical-align: middle; } /* Adicionado vertical-align */
+body.light-mode .score-table-inside-modal th, body.light-mode .score-table-inside-modal td { border-color: #dee2e6; }
+.score-table-inside-modal th { background-color: #252526; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; white-space: nowrap; } /* Adicionado nowrap */
+body.light-mode .score-table-inside-modal th { background-color: #f1f3f5; }
+.score-table-inside-modal td:first-child { font-weight: 600; text-align: left; } /* Nome da equipe alinhado à esquerda */
+.score-table-inside-modal td input[type="number"] {
+    width: 80px; /* Um pouco mais largo */
+    padding: 8px; /* Mais padding */
+    border: 1px solid #444;
+    border-radius: 6px;
+    text-align: center;
+    background-color: #1f1f1f;
+    color: var(--color-text);
+    font-size: 1rem; /* Tamanho da fonte maior */
+    box-sizing: border-box; /* Garante que padding não aumente o tamanho total */
+    -moz-appearance: textfield; /* Remove setinhas no Firefox */
+}
+.score-table-inside-modal td input[type="number"]::-webkit-outer-spin-button,
+.score-table-inside-modal td input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none; /* Remove setinhas no Chrome/Safari/Edge */
+    margin: 0;
+}
+body.light-mode .score-table-inside-modal td input[type="number"] { border-color: #ced4da; background-color: #fff; }
+.score-table-inside-modal td input[type="number"]:focus {
+     outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
+body.light-mode .score-table-inside-modal td input[type="number"]:focus { box-shadow: 0 0 0 2px rgba(0, 82, 212, 0.2); }
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .competitions-points-table { display: block; overflow-x: auto; white-space: nowrap; } /* Voltar para scroll horizontal em telas pequenas */
+    .competitions-points-table thead { display: table-header-group; } /* Mostrar header original */
+    .competitions-points-table tr { display: table-row; border: none; margin-bottom: 0; padding: 0; }
+    .competitions-points-table td { display: table-cell; text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--color-border); }
+    .competitions-points-table td:last-child { border-bottom: 1px solid var(--color-border); } /* Garante borda na última célula */
+    .competitions-points-table td::before { content: none; } /* Remove os labels :before */
+
+    .modal-content.large-modal-content { padding: 20px; max-width: 95%; }
+    .accordion-header { font-size: 1rem; padding: 12px 15px; }
+    .score-table-inside-modal { display: block; overflow-x: auto; white-space: nowrap; } /* Tabela interna também rola */
+}

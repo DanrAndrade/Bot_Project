@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo | Plataforma Robótica IFBA</title>
+    <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body id="page-body">
+    <div class="admin-layout" id="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <a href="{% url 'core:index_publica' %}" class="logo"> <img src="{% static 'assets/logo.svg' %}" alt="Logo Plataforma Robótica IFBA">
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="{% url 'core:dashboard_content' %}" class="nav-link active" target="content-frame"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="{% url 'core:gerenciar_competicoes' %}" class="nav-link" target="content-frame"><i class="fas fa-trophy"></i> Competições</a></li>
+                    <li><a href="{% url 'core:gerenciar_modalidades' %}" class="nav-link" target="content-frame"><i class="fas fa-sitemap"></i> Modalidades</a></li>
+                    <li><a href="{% url 'core:gerenciar_equipes' %}" class="nav-link" target="content-frame"><i class="fas fa-users"></i> Equipes</a></li>
+                    <li><a href="{% url 'core:lancar_pontos' %}" class="nav-link" target="content-frame"><i class="fas fa-clipboard-check"></i> Lançar Pontos</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                
+                <a href="{% url 'core:telao_publico' %}" target="_blank" class="footer-action-link" title="Abrir Telão em nova guia"><i class="fas fa-desktop"></i></a>
+                <button id="dark-mode-toggle" class="theme-toggle" aria-label="Alternar modo escuro">
+                    <i class="fa-solid fa-sun"></i>
+                </button>
+                <a href="{% url 'core:logout' %}" class="logout-link" title="Sair"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </aside>
+        <div class="content-wrapper">
+            <header class="admin-mobile-header">
+                <button class="hamburger" id="mobile-menu-toggle" aria-label="Abrir menu">
+                    <span></span><span></span><span></span>
+                </button>
+                <h1 class="mobile-header-title">Dashboard</h1> </header>
+            <main class="admin-content">
+                <iframe id="content-frame" src="{% url 'core:dashboard_content' %}" name="content-frame" frameborder="0"></iframe>
+            </main>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+    <script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>

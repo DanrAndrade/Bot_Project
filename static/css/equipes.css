@@ -1,0 +1,102 @@
+/* --- ESTILOS ESPECÍFICOS PARA A PÁGINA DE GERENCIAR EQUIPES --- */
+
+body { background-color: transparent; }
+.equipes-section { padding: 40px clamp(1rem, 5vw, 4rem); animation: fadeIn 0.5s ease-out; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.page-header { text-align: center; margin-bottom: 40px; }
+.section-title { font-family: var(--font-family-mono); font-size: clamp(2.2rem, 5vw, 3rem); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2; color: var(--color-text); }
+.section-subtitle { font-family: var(--font-family-sans); font-size: 1.1rem; line-height: 1.6; color: #a0a0a0; margin-top: 16px; max-width: 60ch; margin-left: auto; margin-right: auto; }
+body.light-mode .section-subtitle { color: #3c4043; }
+.top-actions-container { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 32px; }
+
+.action-button { font-family: var(--font-family-sans); display: inline-flex; align-items: center; gap: 10px; color: #ffffff; padding: 12px 24px; border-radius: 50px; text-decoration: none; font-weight: 700; transition: all 0.3s ease; border: none; cursor: pointer; }
+.action-button:hover { transform: scale(1.05); filter: brightness(1.1); }
+.action-button.primary-button { background-color: var(--color-accent); box-shadow: 0 5px 20px rgba(0, 82, 212, 0.25); }
+.action-button.secondary-button { background-color: #495057; box-shadow: 0 5px 20px rgba(108, 117, 125, 0.25); }
+body.light-mode .action-button.secondary-button { background-color: #6c757d; }
+.action-button.danger-button { background-color: #dc3545; box-shadow: 0 5px 20px rgba(220, 53, 69, 0.25); }
+.action-button.back-button { background-color: #495057; box-shadow: 0 5px 20px rgba(108, 117, 125, 0.25); }
+body.light-mode .action-button.back-button { background-color: #6c757d; }
+
+.teams-list-container { background: #1C1C1E; border-radius: 16px; border: 1px solid var(--color-border); padding: 32px; }
+body.light-mode .teams-list-container { background: #FFFFFF; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05); }
+
+.teams-table { width: 100%; border-collapse: collapse; font-family: var(--font-family-sans); color: var(--color-text); }
+.teams-table th, .teams-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--color-border); }
+.teams-table th { font-weight: 700; text-transform: uppercase; font-size: 0.9rem; color: #a0a0a0; }
+body.light-mode .teams-table th { background-color: #f8f9fa; color: #555; }
+.teams-table tbody tr:hover { background-color: rgba(59, 130, 246, 0.1); }
+body.light-mode .teams-table tbody tr:hover { background-color: rgba(0, 82, 212, 0.05); }
+.action-icon-button { background: none; border: none; color: #888; font-size: 1.1rem; margin: 0 5px; cursor: pointer; transition: all 0.2s ease; }
+body.light-mode .action-icon-button { color: #6c757d; }
+.action-icon-button:hover { transform: scale(1.2); }
+.edit-equipe-button:hover { color: var(--color-accent); }
+.members-button:hover { color: #17a2b8; }
+.assoc-modalidade-button:hover { color: #fd7e14; }
+.delete-equipe-button:hover { color: #dc3545; }
+.action-buttons-cell { display: flex; align-items: center; gap: 10px; }
+.status-badge { padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; color: #fff; white-space: nowrap; }
+.status-active { background-color: #28a745; } .status-inactive { background-color: #6c757d; }
+
+/* Modais */
+.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(5px); justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #2c2c34; border: 1px solid var(--color-border); border-radius: 16px; padding: 30px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); position: relative; width: 90%; max-width: 650px; color: var(--color-text); }
+body.light-mode .modal-content { background: #FFFFFF; }
+.modal-content h2 { font-family: var(--font-family-mono); font-size: 1.6rem; margin-bottom: 20px; text-align: center; }
+.modal-content p { font-size: 0.95rem; color: #a0a0a0; margin-bottom: 15px; text-align: center; }
+body.light-mode .modal-content p { color: #3c4043; }
+.close-button { color: #888; position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; transition: color 0.3s ease; }
+body.light-mode .close-button { color: #6c757d; }
+.close-button:hover { color: var(--color-accent); }
+.modal .form-group { margin-bottom: 18px; }
+.modal .form-group label { font-weight: 700; margin-bottom: 8px; font-size: 0.9rem; }
+.modal .form-group input, .modal .form-group textarea, .modal .form-group select { width: 100%; padding: 12px 14px; border: 1px solid #444; border-radius: 8px; font-size: 0.95rem; background-color: #1f1f1f; color: var(--color-text); }
+body.light-mode .modal .form-group input, body.light-mode .modal .form-group textarea, body.light-mode .modal .form-group select { background-color: #FFFFFF; border-color: #ced4da; }
+.modal .form-group input:focus, .modal .form-group textarea:focus, .modal .form-group select:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3); }
+body.light-mode .modal .form-group input:focus, body.light-mode .modal .form-group textarea:focus, body.light-mode .modal .form-group select:focus { box-shadow: 0 0 0 3px rgba(0, 82, 212, 0.2); }
+.modal .action-button { width: 100%; justify-content: center; margin-top: 15px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.form-divider { border: 0; height: 1px; background-image: linear-gradient(to right, rgba(255,255,255,0), var(--color-border), rgba(255,255,255,0)); margin: 30px 0; }
+body.light-mode .form-divider { background-image: linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,0.1), rgba(0,0,0,0)); }
+.modal-content h3 { font-family: var(--font-family-sans); font-size: 1.2rem; color: var(--color-text); text-align: center; margin-bottom: 20px; }
+
+#members-list { margin-bottom: 20px; border-radius: 8px; padding: 10px 15px; max-height: 200px; overflow-y: auto; background-color: #1f1f1f; border: 1px solid #444; display: flex; flex-direction: column; gap: 10px; }
+body.light-mode #members-list { background-color: #f8f9fa; border-color: #ced4da; }
+.member-item { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 8px; background-color: #2c2c34; border: 1px solid #444; }
+body.light-mode .member-item { background-color: #FFFFFF; border-color: #dee2e6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+.member-item input { flex: 1; margin-bottom: 0; }
+.remove-member-button { background-color: #e74c3c; color: white; border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; flex-shrink: 0; font-size: 1rem; }
+.remove-member-button:hover { background-color: #c0392b; transform: scale(1.1); }
+
+/* Checkbox Group */
+.checkbox-group { border: 1px solid #444; border-radius: 8px; padding: 10px 15px; max-height: 200px; overflow-y: auto; background-color: #1f1f1f; }
+body.light-mode .checkbox-group { background-color: #f8f9fa; border-color: #ced4da; }
+.checkbox-group ul { list-style: none; padding: 0; margin: 0; }
+.checkbox-group li { padding: 8px 0; border-bottom: 1px dashed #444; }
+body.light-mode .checkbox-group li { border-bottom-color: rgba(0, 0, 0, 0.08); }
+.checkbox-group li:last-child { border-bottom: none; }
+.checkbox-group label { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 500; font-size: 0.9rem; margin-bottom: 0; width: 100%; color: var(--color-text); }
+.checkbox-group input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border: 2px solid #888; background-color: transparent; border-radius: 4px; position: relative; cursor: pointer; transition: all 0.2s ease; flex-shrink: 0; }
+body.light-mode .checkbox-group input[type="checkbox"] { border-color: #adb5bd; }
+.checkbox-group input[type="checkbox"]:hover { border-color: var(--color-accent); }
+.checkbox-group input[type="checkbox"]:checked { background-color: var(--color-accent); border-color: var(--color-accent); }
+.checkbox-group input[type="checkbox"]:checked::before { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 12px; color: #fff; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+/* --- RESPONSIVIDADE --- */
+@media (max-width: 768px) {
+    .teams-table { display: block; }
+    .teams-table thead { display: none; }
+    .teams-table tr { display: block; border: 1px solid var(--color-border); border-radius: 12px; margin-bottom: 20px; padding: 10px; }
+    .teams-table td { display: flex; justify-content: space-between; align-items: center; text-align: right; padding: 12px 10px; border-bottom: 1px dashed var(--color-border); }
+    .teams-table td:last-child { border-bottom: none; }
+    .teams-table td::before { content: attr(data-label); font-weight: 700; text-align: left; color: #a0a0a0; margin-right: 16px; }
+    body.light-mode .teams-table td::before { color: #555; }
+    .action-buttons-cell { justify-content: flex-end; flex-wrap: wrap; }
+    .top-actions-container { flex-direction: column; gap: 15px; align-items: stretch; }
+    .action-button { width: 100%; justify-content: center; }
+    .modal-content { padding: 20px; max-width: 95%; }
+    .member-item { flex-direction: column; align-items: stretch; }
+    .member-item input { width: 100%; margin-bottom: 10px; }
+    .member-item .remove-member-button { width: 100%; border-radius: 8px; }
+}

@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Modalidades</title>
+    <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modalidades.css' %}"> </head>
+<body id="page-body">
+
+    <main>
+        <section class="modalidades-section">
+            <div class="container">
+                <div class="page-header">
+                    <div class="title-container">
+                        <h1 class="section-title">Gerenciar Modalidades</h1>
+                        <p class="section-subtitle">Crie, edite e defina as regras para as modalidades de competição.</p>
+                    </div>
+                    <div class="actions-container">
+                        <button class="action-button primary-button" id="open-create-modalidade-modal"><i class="fas fa-plus"></i> Nova Modalidade</button>
+                    </div>
+                </div>
+                <div class="modalities-list-container glass-pane">
+                    <div class="table-responsive">
+                        <table class="modalities-table" id="modalities-table"
+                               data-details-url-template="{% url 'core:modalidade_detalhes' 0 %}"
+                               data-edit-url-template="{% url 'core:modalidade_editar' 0 %}"
+                               data-rules-details-url-template="{% url 'core:modalidade_regras_detalhes' 0 %}"
+                               data-rules-save-url-template="{% url 'core:modalidade_regras_salvar' 0 %}"
+                               data-criteria-details-url-template="{% url 'core:modalidade_criterios_detalhes' 0 %}"
+                               data-criteria-save-url-template="{% url 'core:modalidade_criterios_salvar' 0 %}"
+                               data-delete-url-template="{% url 'core:modalidade_deletar' 0 %}">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Descrição Breve</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalities-table-body">
+                                {% for mod in modalidades %}
+                                <tr data-id="{{ mod.id }}">
+                                    <td data-label="Nome">{{ mod.nome }}</td>
+                                    <td data-label="Descrição">{{ mod.descricao|default:"N/A" }}</td>
+                                    <td data-label="Status">
+                                        <span class="status-badge status-{{ mod.status }}">{{ mod.get_status_display }}</span>
+                                    </td>
+                                    <td class="action-buttons-cell" data-label="Ações">
+                                        <button class="action-icon-button edit-modalidade-button" data-id="{{ mod.id }}" title="Editar Modalidade"><i class="fas fa-edit"></i></button>
+                                        <button class="action-icon-button rules-button" data-id="{{ mod.id }}" title="Definir Regras"><i class="fas fa-file-alt"></i></button>
+                                        <button class="action-icon-button criteria-button" data-id="{{ mod.id }}" title="Definir Critérios"><i class="fas fa-list-ol"></i></button>
+                                        <button class="action-icon-button delete-modalidade-button" data-id="{{ mod.id }}" title="Excluir Modalidade"><i class="fas fa-trash-alt"></i></button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 20px;">Nenhuma modalidade encontrada.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="modalidade-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="modalidade-modal-title">Criar Nova Modalidade</h2>
+            <form id="modalidade-form" method="POST" action="{% url 'core:modalidade_criar' %}"
+                  data-create-url="{% url 'core:modalidade_criar' %}">
+                {% csrf_token %}
+                <input type="hidden" id="modalidade-id" name="modalidade_id">
+                <div class="form-group">
+                    <label for="modalidade-name">Nome da Modalidade</label>
+                    <input type="text" id="modalidade-name" name="modalidade_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalidade-description">Descrição Breve</label>
+                    <textarea id="modalidade-description" name="modalidade_description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="modalidade-rounds">Quantidade de Rodadas</label>
+                    <input type="number" id="modalidade-rounds" name="modalidade_rounds" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="modalidade-status">Status</label>
+                    <select id="modalidade-status" name="modalidade_status">
+                        <option value="active">Ativa</option>
+                        <option value="inactive">Inativa</option>
+                    </select>
+                </div>
+                <button type="submit" class="action-button primary-button">Salvar Modalidade</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="rules-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="rules-modal-title">Regras: <span id="current-modalidade-rules-name"></span></h2>
+            <form id="rules-form" method="POST" action="">
+                {% csrf_token %}
+                <input type="hidden" id="rules-modalidade-id">
+                <div class="form-group">
+                    <label for="rules-description">Descrição Detalhada das Regras</label>
+                    <textarea id="rules-description" name="rules_description" rows="10"></textarea>
+                </div>
+                <button type="submit" class="action-button primary-button">Salvar Regras</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="criteria-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="criteria-modal-title">Critérios: <span id="current-modalidade-criteria-name"></span></h2>
+            <form id="criteria-form">
+                <input type="hidden" id="criteria-modalidade-id">
+                <div id="criteria-list">
+                    <p>Carregando critérios...</p>
+                </div>
+                <button type="button" class="action-button secondary-button" id="add-criterion-button"><i class="fas fa-plus"></i> Adicionar Critério</button>
+                <button type="submit" class="action-button primary-button">Salvar Critérios</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="assoc-competitions-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="assoc-competitions-modal-title">Competições Associadas a: <span id="current-modalidade-assoc-name"></span></h2>
+            <div class="assoc-competitions-list">
+                <p id="no-assoc-competitions-message">Carregando...</p>
+                <ul id="associated-competitions-ul"></ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="delete-confirm-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2>Confirmar Exclusão</h2>
+            <p>Tem certeza de que deseja excluir a modalidade "<strong id="modalidade-to-delete-name"></strong>"?</p>
+            <form id="delete-mod-form" method="POST" action="">
+                {% csrf_token %}
+                <div class="modal-actions">
+                    <button type="button" class="action-button back-button" id="cancel-delete-mod">Cancelar</button>
+                    <button type="submit" class="action-button danger-button" id="confirm-delete-mod">Excluir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="{% static 'js/modalidades_django.js' %}"></script>
+</body>
+</html>

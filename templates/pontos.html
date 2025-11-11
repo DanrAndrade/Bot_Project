@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lançar Pontuações</title>
+    <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/pontos.css' %}">
+</head>
+<body id="page-body">
+
+    <main>
+        <section class="pontos-section">
+            <div class="container">
+                <div class="page-header">
+                    <div class="title-container">
+                        <h1 class="section-title">Lançar Pontuações</h1>
+                        <p class="section-subtitle">Gerencie os pontos das equipes e defina qual competição e rodada aparecem no placar público.</p>
+                    </div>
+                </div>
+
+                <div class="competitions-list-points-container glass-pane">
+                    <div class="table-responsive">
+                        <table class="competitions-points-table" id="competitions-points-table"
+                               data-details-url-template="{% url 'core:pontuacao_detalhes' 0 %}"
+                               data-save-url-template="{% url 'core:pontuacao_salvar_todos' 0 %}"
+                               data-set-placar-status-url-template="{% url 'core:competicao_set_placar_status' 0 %}"
+                               data-set-placar-rodada-url-template="{% url 'core:competicao_set_placar_rodada' 0 %}"
+                               >
+                            <thead>
+                                <tr>
+                                    <th>Competição</th>
+                                    <th>Modalidade</th>
+                                    <th>Exibir no Placar</th>
+                                    <th>Rodada no Placar</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="competitions-points-table-body">
+                                {% for comp in competicoes %}
+                                <tr data-id="{{ comp.id }}">
+                                    <td data-label="Competição">{{ comp.nome }}</td>
+                                    <td data-label="Modalidade">{{ comp.modalidade.nome|default:"N/A" }}</td>
+                                    <td data-label="Exibir no Placar">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" class="placar-toggle" data-id="{{ comp.id }}" {% if comp.ativa_no_placar %}checked{% endif %}>
+                                            <span class="slider round"></span>
+                                        </label>
+                                    </td>
+                                    <td data-label="Rodada no Placar">
+                                        <select class="round-selector" data-id="{{ comp.id }}" {% if not comp.ativa_no_placar %}disabled{% endif %}>
+                                            {# *** CORREÇÃO APLICADA AQUI *** #}
+                                            {# Iterar sobre o range_rodadas calculado na view #}
+                                            {% for round_num in comp.range_rodadas %}
+                                                <option value="{{ round_num }}" {% if round_num == comp.rodada_atual_placar %}selected{% endif %}>
+                                                    Rodada {{ round_num }}
+                                                </option>
+                                            {% empty %}
+                                                <option value="1" selected>Rodada 1</option> {# Fallback caso não haja rodadas #}
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td class="action-buttons-cell" data-label="Ações">
+                                        <button class="action-icon-button manage-points-button" data-id="{{ comp.id }}" title="Gerenciar Pontos"><i class="fas fa-list-ol"></i></button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 20px;">Nenhuma competição ativa encontrada.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="manage-scores-modal" class="modal">
+        <div class="modal-content large-modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="manage-scores-modal-title">Gerenciar Pontos: <span id="current-comp-name-display"></span></h2>
+            <input type="hidden" id="manage-scores-comp-id">
+            <div id="rounds-accordion-container">
+                <p style="text-align: center; padding: 20px;">Carregando dados...</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="action-button primary-button" id="save-all-scores-button"><i class="fas fa-save"></i> Salvar Todos os Pontos</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="{% static 'js/pontos_django.js' %}"></script>
+</body>
+</html>

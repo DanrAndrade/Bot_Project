@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placar ao Vivo | Plataforma Robótica IFBA</title>
+
+    <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/placar.css' %}">
+</head>
+<body id="page-body">
+
+    <div class="background-aurora">
+        <div class="aurora-shape shape-1"></div>
+        <div class="aurora-shape shape-2"></div>
+        <div class="aurora-shape shape-3"></div>
+    </div>
+
+    <header class="main-header" id="main-header">
+        <div class="container">
+            <a href="{% url 'core:index_publica' %}" class="logo">
+                <img src="{% static 'assets/logo.svg' %}" alt="Logo Plataforma Robótica IFBA">
+            </a>
+            <nav class="main-nav" id="main-nav">
+                <a href="{% url 'core:index_publica' %}#projeto">O Projeto</a>
+                <a href="{% url 'core:index_publica' %}#recursos">Recursos</a>
+                <a href="{% url 'core:placar_publico' %}">Ver Placar</a>
+                <a href="{% url 'core:index_publica' %}#contato">Contato</a>
+                <a href="{% url 'core:voto_publico' %}">Votar</a>
+                <a href="{% url 'core:login' %}" class="login-link-mobile">Login</a>
+            </nav>
+            <div class="header-actions">
+                <button id="dark-mode-toggle" class="theme-toggle" aria-label="Alternar modo escuro">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <a href="{% url 'core:login' %}" class="login-link">Login</a>
+            </div>
+            <button class="hamburger" id="hamburger-menu" aria-label="Abrir menu" aria-controls="main-nav" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="placar-section">
+            <div class="container">
+                <div class="placar-header">
+                    <h1 class="placar-title" id="placar-titulo-competicao">Painel Público</h1>
+                    <p class="placar-subtitle" id="placar-subtitulo-modalidade">Acompanhe os resultados da competição em tempo real.</p>
+                    <span class="live-indicator">
+                        <i class="fa-solid fa-circle"></i> AO VIVO
+                    </span>
+                </div>
+
+                <div class="live-focus-container">
+                    
+                    <div class="live-video-container">
+                        <iframe 
+                            id="live-video-iframe"
+                            data-src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1&mute=1&loop=1&playlist=jfKfPfyJRdk" 
+                            title="YouTube video player" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen
+                            loading="lazy">
+                        </iframe>
+                    </div>
+
+                    <div class="glass-pane placar-pane" id="placar-versus">
+                        <h2 class="pane-title">Confronto Atual (Ranking)</h2>
+                        <div class="versus-scoreboard">
+                            <div class="team team-a">
+                                <span class="team-name" id="team-a-name">--</span>
+                                <span class="team-score" id="team-a-score">0</span>
+                            </div>
+                            <div class="versus-separator">
+                                <span>VS</span>
+                            </div>
+                            <div class="team team-b">
+                                <span class="team-name" id="team-b-name">--</span>
+                                <span class="team-score" id="team-b-score">0</span>
+                            </div>
+                        </div>
+                        <div class="versus-info" id="versus-info">Rodada 0</div>
+                    </div>
+
+                </div>
+
+                <div class="tabs-container">
+                    <div class="tab-nav">
+                        <button class="tab-button active" data-target="#placar-geral">
+                            <i class="fa-solid fa-trophy"></i> Classificação Geral
+                        </button>
+                        <button class="tab-button" data-target="#votacao-publica">
+                            <i class="fa-solid fa-check-to-slot"></i> Votação do Público
+                        </button>
+                    </div>
+                    
+                    <div class="tab-content-container">
+                        <div class="glass-pane placar-pane tab-pane active" id="placar-geral">
+                            <h2 class="pane-title">Classificação Geral (Até Rodada <span id="rodada-atual-display">0</span>)</h2>
+                            <table class="score-table">
+                                <thead>
+                                    <tr>
+                                        <th>Pos.</th>
+                                        <th>Equipe</th>
+                                        <th>Pontuação Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="general-ranking-body">
+                                    <tr><td colspan="3" style="text-align: center;">Carregando...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+        
+                        <div class="glass-pane placar-pane tab-pane" id="votacao-publica">
+                            <h2 class="pane-title">Votação do Público</h2>
+                            <div class="voting-results-container" id="voting-results-container">
+                                <p style="text-align: center;">Carregando...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>© 2025 Plataforma de Robótica — Instituto Federal da Bahia</p>
+        </div>
+    </footer>
+    
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+            <div class="vw-plugin-top-wrapper"></div>
+        </div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>
+        new window.VLibras.Widget('https://vlibras.gov.br/app');
+    </script>
+
+    <script id="api-urls" data-api-placar="{% url 'core:api_dados_placar_publico' %}"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+    <script src="{% static 'js/placar.js' %}"></script>
+</body>
+</html>
