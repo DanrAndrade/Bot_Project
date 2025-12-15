@@ -1,7 +1,5 @@
-// Arquivo: static/js/placar.js
+document.addEventListener('DOMContentLoaded', function () {
 
-document.addEventListener('DOMContentLoaded', function() {
-    
     // --- URLs da API ---
     const API_URL_SCRIPT_TAG = document.getElementById('api-urls');
     const API_URL_PLACAR = API_URL_SCRIPT_TAG?.dataset.apiPlacar || '/api/placar/dados-atuais/';
@@ -18,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const rodadaAtualDisplay = document.getElementById('rodada-atual-display');
     const rankingBody = document.getElementById('general-ranking-body');
     const votacaoContainer = document.getElementById('voting-results-container');
-    const videoIframe = document.getElementById('live-video-iframe');
+    // const videoIframe = document.getElementById('live-video-iframe');
 
     // --- Lógica de Tabs ---
     const tabButtons = document.querySelectorAll('.tab-button');
@@ -26,7 +24,7 @@ document.addEventListener('DOMContentLoaded', function() {
     tabButtons.forEach(button => {
         button.addEventListener('click', () => {
             const targetPaneId = button.dataset.target;
-            
+
             // Ativa o botão
             tabButtons.forEach(btn => btn.classList.remove('active'));
             button.classList.add('active');
@@ -41,11 +39,6 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     });
-
-    // --- Lógica de carregamento de vídeo (lazy load) ---
-    if (videoIframe && videoIframe.dataset.src) {
-        videoIframe.src = videoIframe.dataset.src;
-    }
 
     // --- Funções de Renderização ---
 
@@ -89,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function() {
             votacaoContainer.innerHTML = '<p style="text-align: center;">Nenhum voto do público registrado.</p>';
             return;
         }
-        
+
         const totalVotos = votos.reduce((acc, equipe) => acc + equipe.votos, 0);
 
         votos.forEach(equipe => {
@@ -124,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 throw new Error('Não foi possível conectar ao servidor.');
             }
             const result = await response.json();
-            
+
             if (result.status === 'sucesso') {
                 renderPlacarPrincipal(result.dados);
                 renderRankingGeral(result.dados.ranking_geral);

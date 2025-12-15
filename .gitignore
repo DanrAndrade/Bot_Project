@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env
+.venv/
+
+# Django / Python
+*.log
+local_settings.py
+settings_local.py
+media/
+staticfiles/
+static_root/
+
+# Database files
+*.sqlite3
+
+# Tests / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
