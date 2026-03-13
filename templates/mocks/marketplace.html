@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Marketplace (MOCK)</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1><i class="fas fa-shopping-cart"></i> Marketplace de Peças (RF-022)</h1>
+    <div class="product-grid">
+        <div class="product-card">
+            <div style="background: #222; height: 100px; margin-bottom: 10px; border-radius: 8px;"></div>
+            <h4>Motor DC 12V High Torque</h4>
+            <p>R$ 45,00</p>
+            <button class="btn" style="background: #3b82f6; border: none; padding: 5px 10px; color: white;">Ver
+                Detalhes</button>
+        </div>
+        <div class="product-card">
+            <div style="background: #222; height: 100px; margin-bottom: 10px; border-radius: 8px;"></div>
+            <h4>Chassi Acrílico 4WD</h4>
+            <p>R$ 80,00</p>
+            <button class="btn" style="background: #3b82f6; border: none; padding: 5px 10px; color: white;">Ver
+                Detalhes</button>
+        </div>
+    </div>
+</body>
+
+</html>

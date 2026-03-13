@@ -1,0 +1,293 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios Estatísticos | BotScore</title>
+    <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/competicoes.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .relatorios-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--color-border);
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            font-family: var(--font-family-mono);
+        }
+
+        .stat-label {
+            color: #a0a0a0;
+            margin-top: 0.5rem;
+            font-family: var(--font-family-sans);
+            font-weight: 500;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--color-border);
+            padding: 2rem;
+            border-radius: 16px;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 1.5rem;
+            color: var(--color-text);
+            font-family: var(--font-family-mono);
+            font-size: 1.25rem;
+        }
+
+        .filtros-pane {
+            margin-bottom: 2rem;
+            padding: 2rem;
+        }
+
+        .filtros-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        @media (max-width: 768px) {
+            .filtros-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body id="page-body">
+
+    <main>
+        <section class="relatorios-section">
+            <div class="container relatorios-container">
+                <div class="page-header">
+                    <div class="title-container">
+                        <h1 class="section-title">Relatórios Estatísticos</h1>
+                        <p class="section-subtitle">Acompanhe o desempenho, participações e métricas da plataforma.</p>
+                    </div>
+                </div>
+
+                <div class="filtros-pane glass-pane">
+                    <div class="filtros-grid">
+                        <div class="form-group">
+                            <label>Instituição</label>
+                            <select id="instituicaoSelect">
+                                <option value="">Selecione...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ano</label>
+                            <input type="number" id="anoInput" value="2026" min="2020" max="2030">
+                        </div>
+                        <button class="action-button primary-button" onclick="gerarRelatorio()" style="height: 48px;">
+                            <i class="fas fa-chart-line"></i> Gerar Relatório
+                        </button>
+                    </div>
+                </div>
+
+                <div id="relatorioContent" style="display: none;">
+                    <div class="stats-grid"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                        <div class="stat-card">
+                            <div class="stat-value" id="statEquipes">0</div>
+                            <div class="stat-label">Total de Equipes</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statParticipacoes">0</div>
+                            <div class="stat-label">Participações</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statPartidas">0</div>
+                            <div class="stat-label">Partidas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statVitorias">0</div>
+                            <div class="stat-label">Vitórias</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statTaxa">0%</div>
+                            <div class="stat-label">Taxa de Vitória</div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3>Desempenho Mensal</h3>
+                            <canvas id="chartMensal"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Certificados por Tipo</h3>
+                            <canvas id="chartCertificados"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="table-card glass-pane" style="padding: 2rem;">
+                        <h3
+                            style="margin-bottom: 1.5rem; font-family: var(--font-family-mono); color: var(--color-text);">
+                            Participação por Modalidade</h3>
+                        <div class="table-responsive">
+                            <table class="data-table" id="tabelaModalidades"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let chartMensal, chartCertificados;
+
+        async function carregarInstituicoes() {
+            try {
+                const response = await fetch('/api/mobile/instituicoes/');
+                const data = await response.json();
+                const select = document.getElementById('instituicaoSelect');
+                select.innerHTML = '<option value="">Selecione...</option>' +
+                    data.results.map(i => `<option value="${i.id}">${i.nome}</option>`).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function gerarRelatorio() {
+            const instituicaoId = document.getElementById('instituicaoSelect').value;
+            const ano = document.getElementById('anoInput').value;
+
+            if (!instituicaoId) {
+                alert('Selecione uma instituição');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/mobile/relatorios/instituicao/${instituicaoId}/?ano=${ano}`);
+                const data = await response.json();
+                exibirRelatorio(data);
+            } catch (error) {
+                console.error('Erro:', error);
+            }
+        }
+
+        function exibirRelatorio(data) {
+            document.getElementById('relatorioContent').style.display = 'block';
+
+            document.getElementById('statEquipes').textContent = data.resumo.total_equipes;
+            document.getElementById('statParticipacoes').textContent = data.resumo.total_participacoes;
+            document.getElementById('statPartidas').textContent = data.resumo.total_partidas;
+            document.getElementById('statVitorias').textContent = data.resumo.vitorias;
+            document.getElementById('statTaxa').textContent = data.resumo.taxa_vitoria + '%';
+
+            const ctxMensal = document.getElementById('chartMensal').getContext('2d');
+            if (chartMensal) chartMensal.destroy();
+            chartMensal = new Chart(ctxMensal, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                    datasets: [{
+                        label: 'Vitórias',
+                        data: data.desempenho_mensal.map(m => m.vitorias),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Partidas',
+                        data: data.desempenho_mensal.map(m => m.partidas),
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { labels: { color: '#e0e0e0', font: { family: 'Satoshi' } } }
+                    },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#a0a0a0' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#a0a0a0' } }
+                    }
+                }
+            });
+
+            const ctxCert = document.getElementById('chartCertificados').getContext('2d');
+            if (chartCertificados) chartCertificados.destroy();
+            chartCertificados = new Chart(ctxCert, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(data.certificados),
+                    datasets: [{
+                        data: Object.values(data.certificados),
+                        backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#e0e0e0', font: { family: 'Satoshi' } } }
+                    }
+                }
+            });
+
+            const tabela = document.getElementById('tabelaModalidades');
+            tabela.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>Modalidade</th>
+                        <th>Equipes</th>
+                        <th>Competições</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${Object.entries(data.modalidades).map(([nome, stats]) => `
+                        <tr>
+                            <td data-label="Modalidade">${nome}</td>
+                            <td data-label="Equipes">${stats.equipes}</td>
+                            <td data-label="Competições">${stats.competicoes}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            `;
+        }
+
+        carregarInstituicoes();
+    </script>
+</body>
+
+</html>

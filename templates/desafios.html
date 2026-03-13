@@ -1,0 +1,269 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafios | BotScore</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .desafios-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tab.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .desafios-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .desafio-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .desafio-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+
+        .status-pendente {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-aceito {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-recusado {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .instituicoes {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 2rem;
+            align-items: center;
+            margin: 1.5rem 0;
+        }
+
+        .instituicao {
+            text-align: center;
+        }
+
+        .instituicao-nome {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .vs {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #6b7280;
+        }
+
+        .desafio-info {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .acoes {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-aceitar {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-recusar {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-novo {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 2rem;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="desafios-container">
+        <h1><i class="fas fa-handshake"></i> Desafios entre Instituições</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="mudarTab('recebidos')">Recebidos</button>
+            <button class="tab" onclick="mudarTab('enviados')">Enviados</button>
+        </div>
+
+        <div id="tabRecebidos" class="tab-content">
+            <div class="desafios-list" id="desafiosRecebidos"></div>
+        </div>
+
+        <div id="tabEnviados" class="tab-content" style="display: none;">
+            <div class="desafios-list" id="desafiosEnviados"></div>
+        </div>
+
+        <button class="btn-novo" onclick="novoDesafio()">
+            <i class="fas fa-plus"></i> Novo Desafio
+        </button>
+    </div>
+
+    <script>
+        async function carregarDesafios() {
+            try {
+                const response = await fetch('/api/mobile/desafios/', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                const data = await response.json();
+                exibirDesafios(data);
+            } catch (error) {
+                console.error('Erro:', error);
+            }
+        }
+
+        function exibirDesafios(desafios) {
+            const recebidos = desafios.filter(d => d.tipo === 'recebido');
+            const enviados = desafios.filter(d => d.tipo === 'enviado');
+
+            document.getElementById('desafiosRecebidos').innerHTML = recebidos.length ?
+                recebidos.map(renderDesafio).join('') :
+                '<p>Nenhum desafio recebido.</p>';
+
+            document.getElementById('desafiosEnviados').innerHTML = enviados.length ?
+                enviados.map(renderDesafio).join('') :
+                '<p>Nenhum desafio enviado.</p>';
+        }
+
+        function renderDesafio(d) {
+            return `
+                <div class="desafio-card">
+                    <div class="desafio-header">
+                        <h3>Desafio #${d.id}</h3>
+                        <span class="status-badge status-${d.status}">${d.status_display}</span>
+                    </div>
+                    <div class="instituicoes">
+                        <div class="instituicao">
+                            <div class="instituicao-nome">${d.instituicao_origem_nome}</div>
+                            <small>Desafiante</small>
+                        </div>
+                        <div class="vs">VS</div>
+                        <div class="instituicao">
+                            <div class="instituicao-nome">${d.instituicao_destino_nome}</div>
+                            <small>Desafiado</small>
+                        </div>
+                    </div>
+                    <div class="desafio-info">
+                        <p><strong>Modalidade:</strong> ${d.modalidade_nome}</p>
+                        <p><strong>Data Proposta:</strong> ${new Date(d.data_proposta).toLocaleDateString('pt-BR')}</p>
+                        ${d.mensagem ? `<p><strong>Mensagem:</strong> ${d.mensagem}</p>` : ''}
+                    </div>
+                    ${d.status === 'pendente' && d.tipo === 'recebido' ? `
+                        <div class="acoes">
+                            <button class="btn btn-aceitar" onclick="responderDesafio(${d.id}, 'aceitar')">
+                                <i class="fas fa-check"></i> Aceitar
+                            </button>
+                            <button class="btn btn-recusar" onclick="responderDesafio(${d.id}, 'recusar')">
+                                <i class="fas fa-times"></i> Recusar
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        async function responderDesafio(id, acao) {
+            try {
+                const response = await fetch(`/api/mobile/desafios/${id}/${acao}/`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+
+                if (response.ok) {
+                    alert(`Desafio ${acao === 'aceitar' ? 'aceito' : 'recusado'} com sucesso!`);
+                    carregarDesafios();
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+            }
+        }
+
+        function mudarTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+
+            event.target.classList.add('active');
+            document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).style.display = 'block';
+        }
+
+        function novoDesafio() {
+            window.location.href = '/admin/desafios/novo/';
+        }
+
+        carregarDesafios();
+    </script>
+</body>
+
+</html>

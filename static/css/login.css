@@ -28,6 +28,8 @@
     width: 60px;
     height: 60px;
     margin-bottom: 20px;
+    filter: brightness(0) invert(1);
+    /* Torna o ícone branco para contrastar com fundo escuro */
 }
 
 /* Título ainda com o gradiente animado, conforme solicitado anteriormente */
@@ -46,9 +48,17 @@
 }
 
 @keyframes animated-gradient {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
 }
 
 .login-subtitle {
@@ -128,6 +138,7 @@
     .login-pane {
         padding: 8vw 6vw;
     }
+
     .login-title {
         font-size: 1.8rem;
     }

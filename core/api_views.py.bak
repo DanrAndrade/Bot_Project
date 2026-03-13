@@ -1,0 +1,1374 @@
+# Arquivo: core/api_views.py
+
+from rest_framework import viewsets, status, permissions
+from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework_simplejwt.tokens import RefreshToken
+from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
+from django.db.models import Sum, Count, Q
+from django.shortcuts import get_object_or_404
+
+from .models import (
+    Modalidade, Criterio, Equipe, Integrante, Competicao, Pontuacao, VotoPublico,
+    # Penalidade, Partida, Palpite, Desafio, Patrocinador, Instituicao, PerfilUsuario,
+    # Sumula, ItemSumula, AuditLog, Certificado, AnuncioMarketplace
+)
+from .serializers import (
+    UserSerializer, ModalidadeSerializer, ModalidadeListSerializer,
+    CriterioSerializer, EquipeSerializer, EquipeListSerializer,
+    IntegranteSerializer, CompeticaoSerializer, CompeticaoListSerializer,
+    PontuacaoSerializer, VotoPublicoSerializer, RegisterSerializer,
+    # PenalidadeSerializer, PartidaSerializer, PalpiteSerializer,
+    # DesafioSerializer, PatrocinadorSerializer, InstituicaoSerializer,
+    # SumulaSerializer, ItemSumulaSerializer, AuditLogSerializer, CertificadoSerializer,
+    # AnuncioMarketplaceSerializer
+)
+
+
+class LoginAPIView(APIView):
+    """
+    API de login que retorna tokens JWT
+    POST: {"username": "user", "password": "pass"}
+    """
+    permission_classes = [AllowAny]
+    
+    def post(self, request):
+        username = request.data.get('username')
+        password = request.data.get('password')
+        
+        if not username or not password:
+            return Response(
+                {'error': 'Username e password são obrigatórios'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        user = authenticate(username=username, password=password)
+        
+        if user is not None:
+            refresh = RefreshToken.for_user(user)
+            user_data = UserSerializer(user).data
+            
+            return Response({
+                'refresh': str(refresh),
+                'access': str(refresh.access_token),
+                'user': user_data
+            }, status=status.HTTP_200_OK)
+        else:
+            return Response(
+                {'error': 'Credenciais inválidas'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+            return Response(
+                {'error': 'Credenciais inválidas'},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def custom_login_view(request):
+    """Wrapper funcional para LoginAPIView"""
+    return LoginAPIView.as_view()(request)
+
+@api_view(['POST'])
+def custom_logout_view(request):
+    """Logout simples para API"""
+    return Response({'message': 'Logout realizado com sucesso.'}, status=status.HTTP_200_OK)
+
+
+class RegisterAPIView(APIView):
+    """
+    API de registro de novos usuários
+    POST: {"username": "user", "email": "email@example.com", "password": "pass", "password2": "pass"}
+    """
+    permission_classes = [AllowAny]
+    
+    def post(self, request):
+        serializer = RegisterSerializer(data=request.data)
+        if serializer.is_valid():
+            user = serializer.save()
+            refresh = RefreshToken.for_user(user)
+            
+            return Response({
+                'message': 'Usuário criado com sucesso',
+                'user': UserSerializer(user).data,
+                'refresh': str(refresh),
+                'access': str(refresh.access_token),
+            }, status=status.HTTP_201_CREATED)
+        
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ModalidadeViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para CRUD de Modalidades
+    GET /api/mobile/modalidades/ - Listar todas
+    POST /api/mobile/modalidades/ - Criar nova
+    GET /api/mobile/modalidades/{id}/ - Detalhes
+    PUT /api/mobile/modalidades/{id}/ - Atualizar
+    DELETE /api/mobile/modalidades/{id}/ - Deletar
+    """
+    queryset = Modalidade.objects.all().prefetch_related('criterios')
+    permission_classes = [IsAuthenticated]
+    
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return ModalidadeListSerializer
+        return ModalidadeSerializer
+    
+    def destroy(self, request, *args, **kwargs):
+        """Impede exclusão se houver competições associadas"""
+        modalidade = self.get_object()
+        if Competicao.objects.filter(modalidade=modalidade).exists():
+            return Response(
+                {'error': 'Não é possível deletar modalidade em uso por competições'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        return super().destroy(request, *args, **kwargs)
+    
+    @action(detail=True, methods=['get'])
+    def criterios(self, request, pk=None):
+        """Retorna critérios de uma modalidade"""
+        modalidade = self.get_object()
+        criterios = modalidade.criterios.all()
+        serializer = CriterioSerializer(criterios, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=True, methods=['post'])
+    def adicionar_criterio(self, request, pk=None):
+        """Adiciona um critério à modalidade"""
+        modalidade = self.get_object()
+        nome = request.data.get('nome')
+        
+        if not nome:
+            return Response(
+                {'error': 'Nome do critério é obrigatório'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        criterio = Criterio.objects.create(modalidade=modalidade, nome=nome)
+        serializer = CriterioSerializer(criterio)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class EquipeViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para CRUD de Equipes
+    GET /api/mobile/equipes/ - Listar todas
+    POST /api/mobile/equipes/ - Criar nova
+    GET /api/mobile/equipes/{id}/ - Detalhes
+    PUT /api/mobile/equipes/{id}/ - Atualizar
+    DELETE /api/mobile/equipes/{id}/ - Deletar
+    """
+    queryset = Equipe.objects.all().prefetch_related('integrantes', 'modalidades')
+    permission_classes = [IsAuthenticated]
+    
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return EquipeListSerializer
+        return EquipeSerializer
+    
+    def destroy(self, request, *args, **kwargs):
+        """Impede exclusão se participar de competições"""
+        equipe = self.get_object()
+        if Competicao.objects.filter(equipes_participantes=equipe).exists():
+            return Response(
+                {'error': 'Não é possível deletar equipe que participa de competições'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        return super().destroy(request, *args, **kwargs)
+    
+    @action(detail=True, methods=['get'])
+    def integrantes(self, request, pk=None):
+        """Retorna integrantes de uma equipe"""
+        equipe = self.get_object()
+        integrantes = equipe.integrantes.all()
+        serializer = IntegranteSerializer(integrantes, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=True, methods=['post'])
+    def adicionar_integrante(self, request, pk=None):
+        """Adiciona um integrante à equipe"""
+        equipe = self.get_object()
+        nome = request.data.get('nome')
+        matricula_id = request.data.get('matricula_id', '')
+        
+        if not nome:
+            return Response(
+                {'error': 'Nome do integrante é obrigatório'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        integrante = Integrante.objects.create(
+            equipe=equipe,
+            nome=nome,
+            matricula_id=matricula_id
+        )
+        serializer = IntegranteSerializer(integrante)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    
+    @action(detail=True, methods=['delete'])
+    def remover_integrante(self, request, pk=None):
+        """Remove um integrante da equipe"""
+        equipe = self.get_object()
+        integrante_id = request.data.get('integrante_id')
+        
+        if not integrante_id:
+            return Response(
+                {'error': 'ID do integrante é obrigatório'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            integrante = Integrante.objects.get(id=integrante_id, equipe=equipe)
+            integrante.delete()
+            return Response({'message': 'Integrante removido com sucesso'})
+        except Integrante.DoesNotExist:
+            return Response(
+                {'error': 'Integrante não encontrado'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+
+class CompeticaoViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para CRUD de Competições
+    GET /api/mobile/competicoes/ - Listar todas
+    POST /api/mobile/competicoes/ - Criar nova
+    GET /api/mobile/competicoes/{id}/ - Detalhes
+    PUT /api/mobile/competicoes/{id}/ - Atualizar
+    DELETE /api/mobile/competicoes/{id}/ - Deletar
+    """
+    queryset = Competicao.objects.all().select_related('modalidade').prefetch_related('equipes_participantes')
+    permission_classes = [IsAuthenticated]
+    
+    def get_serializer_class(self):
+        if self.action == 'list':
+            return CompeticaoListSerializer
+        return CompeticaoSerializer
+    
+    def get_queryset(self):
+        """Permite filtrar por status"""
+        queryset = super().get_queryset()
+        status_filter = self.request.query_params.get('status', None)
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        return queryset.order_by('-data')
+    
+    @action(detail=True, methods=['post'])
+    def toggle_status(self, request, pk=None):
+        """Alterna status entre ativo/inativo"""
+        competicao = self.get_object()
+        competicao.status = 'inactive' if competicao.status == 'active' else 'active'
+        competicao.save()
+        
+        return Response({
+            'message': 'Status atualizado',
+            'status': competicao.status
+        })
+    
+    @action(detail=True, methods=['post'])
+    def ativar_placar(self, request, pk=None):
+        """Ativa competição no placar (desativa outras)"""
+        competicao = self.get_object()
+        
+        # Desativa todas as outras
+        Competicao.objects.exclude(id=competicao.id).update(ativa_no_placar=False)
+        
+        # Ativa esta
+        competicao.ativa_no_placar = True
+        competicao.save()
+        
+        return Response({'message': 'Competição ativada no placar'})
+    
+    @action(detail=True, methods=['post'])
+    def desativar_placar(self, request, pk=None):
+        """Desativa competição do placar"""
+        competicao = self.get_object()
+        competicao.ativa_no_placar = False
+        competicao.save()
+        
+        return Response({'message': 'Competição desativada do placar'})
+    
+    @action(detail=True, methods=['post'])
+    def set_rodada(self, request, pk=None):
+        """Define rodada atual do placar"""
+        competicao = self.get_object()
+        rodada = request.data.get('rodada')
+        
+        if not rodada:
+            return Response(
+                {'error': 'Rodada é obrigatória'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            rodada = int(rodada)
+            num_rodadas = competicao.modalidade.num_rodadas if competicao.modalidade else 1
+            
+            if rodada < 1 or rodada > num_rodadas:
+                return Response(
+                    {'error': f'Rodada deve estar entre 1 e {num_rodadas}'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            competicao.rodada_atual_placar = rodada
+            competicao.save()
+            
+            return Response({'message': f'Rodada {rodada} definida'})
+        except ValueError:
+            return Response(
+                {'error': 'Rodada inválida'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+    
+    @action(detail=True, methods=['get'])
+    def ranking(self, request, pk=None):
+        """Retorna ranking da competição"""
+        competicao = self.get_object()
+        rodada_atual = competicao.rodada_atual_placar
+        
+        ranking = []
+        for equipe in competicao.equipes_participantes.all():
+            pontuacao_total = Pontuacao.objects.filter(
+                competicao=competicao,
+                equipe=equipe,
+                rodada__lte=rodada_atual
+            ).aggregate(total=Sum('valor'))['total'] or 0
+            
+            ranking.append({
+                'equipe_id': equipe.id,
+                'equipe_nome': equipe.nome,
+                'pontuacao_total': pontuacao_total
+            })
+        
+        ranking_ordenado = sorted(ranking, key=lambda x: x['pontuacao_total'], reverse=True)
+        
+        return Response({
+            'competicao': competicao.nome,
+            'rodada_atual': rodada_atual,
+            'ranking': ranking_ordenado
+        })
+
+
+class PontuacaoViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para lançamento de pontuações
+    GET /api/mobile/pontuacoes/ - Listar todas
+    POST /api/mobile/pontuacoes/ - Lançar pontuação
+    GET /api/mobile/pontuacoes/{id}/ - Detalhes
+    PUT /api/mobile/pontuacoes/{id}/ - Atualizar
+    DELETE /api/mobile/pontuacoes/{id}/ - Deletar
+    """
+    queryset = Pontuacao.objects.all().select_related('competicao', 'equipe', 'criterio')
+    serializer_class = PontuacaoSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Permite filtrar por competição, equipe ou rodada"""
+        queryset = super().get_queryset()
+        
+        competicao_id = self.request.query_params.get('competicao', None)
+        equipe_id = self.request.query_params.get('equipe', None)
+        rodada = self.request.query_params.get('rodada', None)
+        
+        if competicao_id:
+            queryset = queryset.filter(competicao_id=competicao_id)
+        if equipe_id:
+            queryset = queryset.filter(equipe_id=equipe_id)
+        if rodada:
+            queryset = queryset.filter(rodada=rodada)
+        
+        return queryset.order_by('-id')
+    
+    @action(detail=False, methods=['post'])
+    def lancar_multiplos(self, request):
+        """Lança múltiplas pontuações de uma vez"""
+        pontuacoes_data = request.data.get('pontuacoes', [])
+        
+        if not pontuacoes_data:
+            return Response(
+                {'error': 'Lista de pontuações é obrigatória'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        criadas = []
+        erros = []
+        
+        for pont_data in pontuacoes_data:
+            serializer = PontuacaoSerializer(data=pont_data)
+            if serializer.is_valid():
+                serializer.save()
+                criadas.append(serializer.data)
+            else:
+                erros.append({
+                    'data': pont_data,
+                    'errors': serializer.errors
+                })
+        
+        return Response({
+            'criadas': len(criadas),
+            'erros': len(erros),
+            'pontuacoes': criadas,
+            'detalhes_erros': erros
+        }, status=status.HTTP_201_CREATED if criadas else status.HTTP_400_BAD_REQUEST)
+
+
+class VotoPublicoViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para votação pública
+    POST /api/mobile/votos/ - Registrar voto (público)
+    GET /api/mobile/votos/ - Listar votos (requer autenticação)
+    """
+    queryset = VotoPublico.objects.all().select_related('competicao', 'equipe')
+    serializer_class = VotoPublicoSerializer
+    
+    def get_permissions(self):
+        """Permite POST sem autenticação, mas GET requer autenticação"""
+        if self.action == 'create':
+            return [AllowAny()]
+        return [IsAuthenticated()]
+    
+    def get_queryset(self):
+        """Permite filtrar por competição"""
+        queryset = super().get_queryset()
+        competicao_id = self.request.query_params.get('competicao', None)
+        
+        if competicao_id:
+            queryset = queryset.filter(competicao_id=competicao_id)
+        
+        return queryset.order_by('-timestamp')
+    
+    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    def contagem(self, request):
+        """Retorna contagem de votos por equipe"""
+        competicao_id = request.query_params.get('competicao', None)
+        
+        if not competicao_id:
+            return Response(
+                {'error': 'ID da competição é obrigatório'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        votos = VotoPublico.objects.filter(competicao_id=competicao_id) \
+            .values('equipe__id', 'equipe__nome') \
+            .annotate(total_votos=Count('id')) \
+            .order_by('-total_votos')
+        
+        return Response({
+            'competicao_id': competicao_id,
+            'votos': list(votos)
+        })
+
+
+class DashboardAPIView(APIView):
+    """
+    API que retorna dados agregados para dashboard
+    GET /api/mobile/dashboard/
+    """
+    permission_classes = [IsAuthenticated]
+    
+    def get(self, request):
+        # Estatísticas gerais
+        total_modalidades = Modalidade.objects.filter(status='active').count()
+        total_equipes = Equipe.objects.filter(status='active').count()
+        total_competicoes = Competicao.objects.count()
+        competicoes_ativas = Competicao.objects.filter(status='active').count()
+        
+        # Competição ativa no placar
+        competicao_placar = Competicao.objects.filter(ativa_no_placar=True).first()
+        competicao_placar_data = None
+        
+        if competicao_placar:
+            competicao_placar_data = CompeticaoListSerializer(competicao_placar).data
+        
+        # Próximas competições
+        from datetime import date
+        proximas_competicoes = Competicao.objects.filter(
+            data__gte=date.today()
+        ).order_by('data')[:5]
+        
+        return Response({
+            'estatisticas': {
+                'total_modalidades': total_modalidades,
+                'total_equipes': total_equipes,
+                'total_competicoes': total_competicoes,
+                'competicoes_ativas': competicoes_ativas,
+            },
+            'competicao_placar': competicao_placar_data,
+            'proximas_competicoes': CompeticaoListSerializer(proximas_competicoes, many=True).data
+        })
+
+
+# --- Novos ViewSets para Funcionalidades Pendentes ---
+
+class InstituicaoViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para CRUD de Instituições
+    GET /api/mobile/instituicoes/ - Listar todas
+    POST /api/mobile/instituicoes/ - Criar nova
+    GET /api/mobile/instituicoes/{id}/ - Detalhes
+    PUT /api/mobile/instituicoes/{id}/ - Atualizar
+    DELETE /api/mobile/instituicoes/{id}/ - Deletar
+    """
+    queryset = Instituicao.objects.all()
+    serializer_class = InstituicaoSerializer
+    permission_classes = [IsAuthenticated]
+    
+    @action(detail=True, methods=['get'])
+    def equipes(self, request, pk=None):
+        """Retorna equipes de uma instituição"""
+        instituicao = self.get_object()
+        from .serializers import EquipeListSerializer
+        equipes = instituicao.equipes.all()
+        serializer = EquipeListSerializer(equipes, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'])
+    def buscar_proximas(self, request):
+        """Busca instituições próximas usando geolocalização (RF-003)"""
+        from math import radians, cos, sin, asin, sqrt
+        
+        try:
+            lat = float(request.query_params.get('lat'))
+            lng = float(request.query_params.get('lng'))
+        except (TypeError, ValueError):
+            return Response(
+                {'error': 'Parâmetros lat e lng são obrigatórios e devem ser números'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        raio_km = float(request.query_params.get('raio', 50))
+        modalidades = request.query_params.getlist('modalidades[]')
+        
+        # Buscar instituições com coordenadas
+        instituicoes = Instituicao.objects.exclude(
+            latitude__isnull=True
+        ).exclude(
+            longitude__isnull=True
+        )
+        
+        resultados = []
+        for inst in instituicoes:
+            # Fórmula de Haversine para calcular distância
+            dlat = radians(float(inst.latitude) - lat)
+            dlng = radians(float(inst.longitude) - lng)
+            a = sin(dlat/2)**2 + cos(radians(lat)) * cos(radians(float(inst.latitude))) * sin(dlng/2)**2
+            c = 2 * asin(sqrt(a))
+            distancia_km = 6371 * c  # Raio da Terra em km
+            
+            if distancia_km <= raio_km:
+                # Filtrar por modalidades se fornecido
+                if modalidades:
+                    equipes_inst = inst.equipes.all()
+                    modalidades_inst = set()
+                    for equipe in equipes_inst:
+                        modalidades_inst.update(equipe.modalidades.values_list('id', flat=True))
+                    
+                    # Verificar se tem alguma modalidade em comum
+                    if not any(int(m) in modalidades_inst for m in modalidades if m.isdigit()):
+                        continue
+                
+                inst_data = InstituicaoSerializer(inst).data
+                inst_data['distancia_km'] = round(distancia_km, 2)
+                resultados.append(inst_data)
+        
+        # Ordenar por distância
+        resultados.sort(key=lambda x: x['distancia_km'])
+        
+        return Response({
+            'total': len(resultados),
+            'raio_km': raio_km,
+            'centro': {'lat': lat, 'lng': lng},
+            'resultados': resultados
+        })
+
+
+class PartidaViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para CRUD de Partidas/Confrontos (RF-009)
+    GET /api/mobile/partidas/ - Listar todas
+    POST /api/mobile/partidas/ - Criar nova
+    GET /api/mobile/partidas/{id}/ - Detalhes
+    PUT /api/mobile/partidas/{id}/ - Atualizar
+    DELETE /api/mobile/partidas/{id}/ - Deletar
+    """
+    queryset = Partida.objects.all().select_related('competicao', 'equipe_a', 'equipe_b', 'vencedor')
+    serializer_class = PartidaSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Permite filtrar por competição, rodada ou status"""
+        queryset = super().get_queryset()
+        
+        competicao_id = self.request.query_params.get('competicao', None)
+        rodada = self.request.query_params.get('rodada', None)
+        status_filter = self.request.query_params.get('status', None)
+        
+        if competicao_id:
+            queryset = queryset.filter(competicao_id=competicao_id)
+        if rodada:
+            queryset = queryset.filter(rodada=rodada)
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        
+        return queryset.order_by('rodada', 'numero_partida')
+    
+    @action(detail=True, methods=['post'])
+    def finalizar(self, request, pk=None):
+        """Finaliza uma partida e define o vencedor"""
+        partida = self.get_object()
+        vencedor_id = request.data.get('vencedor_id')
+        detalhes = request.data.get('detalhes_resultado', '')
+        
+        if not vencedor_id:
+            return Response(
+                {'error': 'ID do vencedor é obrigatório'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            from django.utils import timezone
+            vencedor = Equipe.objects.get(id=vencedor_id)
+            
+            if vencedor not in [partida.equipe_a, partida.equipe_b]:
+                return Response(
+                    {'error': 'Vencedor deve ser uma das equipes da partida'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            partida.vencedor = vencedor
+            partida.status = 'finalizada'
+            partida.detalhes_resultado = detalhes
+            partida.finalizada_em = timezone.now()
+            partida.save()
+            
+            # Atualizar fluxo de mata-mata se aplicável
+            from .services.bracket_generator import BracketGenerator
+            BracketGenerator.atualizar_fluxo_mata_mata(partida.competicao)
+            
+            # Calcular acertos de palpites
+            self._calcular_palpites(partida)
+            
+            return Response({'message': 'Partida finalizada com sucesso'})
+        except Equipe.DoesNotExist:
+            return Response(
+                {'error': 'Equipe não encontrada'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+    
+    @action(detail=True, methods=['post'])
+    def iniciar_cronometro(self, request, pk=None):
+        """Inicia o cronômetro da partida (RF-013)"""
+        from django.utils import timezone
+        partida = self.get_object()
+        
+        if partida.tempo_inicio and not partida.tempo_pausado:
+            return Response(
+                {'error': 'Cronômetro já está em execução'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        partida.tempo_inicio = timezone.now()
+        partida.tempo_pausado = None
+        partida.status = 'andamento'
+        partida.save()
+        
+        return Response({
+            'message': 'Cronômetro iniciado',
+            'tempo_inicio': partida.tempo_inicio
+        })
+    
+    @action(detail=True, methods=['post'])
+    def pausar_cronometro(self, request, pk=None):
+        """Pausa o cronômetro (RF-013)"""
+        from django.utils import timezone
+        partida = self.get_object()
+        
+        if not partida.tempo_inicio:
+            return Response(
+                {'error': 'Cronômetro não foi iniciado'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        if partida.tempo_pausado:
+            return Response(
+                {'error': 'Cronômetro já está pausado'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Calcular tempo decorrido
+        tempo_decorrido = (timezone.now() - partida.tempo_inicio).seconds
+        partida.tempo_acumulado += tempo_decorrido
+        partida.tempo_pausado = timezone.now()
+        partida.save()
+        
+        return Response({
+            'message': 'Cronômetro pausado',
+            'tempo_acumulado': partida.tempo_acumulado
+        })
+    
+    @action(detail=True, methods=['post'])
+    def resetar_cronometro(self, request, pk=None):
+        """Reseta o cronômetro (RF-013)"""
+        partida = self.get_object()
+        
+        partida.tempo_inicio = None
+        partida.tempo_pausado = None
+        partida.tempo_acumulado = 0
+        partida.save()
+        
+        return Response({'message': 'Cronômetro resetado'})
+    
+    @action(detail=True, methods=['get'])
+    def status_cronometro(self, request, pk=None):
+        """Retorna o status atual do cronômetro"""
+        from django.utils import timezone
+        partida = self.get_object()
+        
+        tempo_atual = partida.tempo_acumulado
+        em_execucao = False
+        
+        if partida.tempo_inicio and not partida.tempo_pausado:
+            # Cronômetro em execução
+            tempo_decorrido = (timezone.now() - partida.tempo_inicio).seconds
+            tempo_atual += tempo_decorrido
+            em_execucao = True
+        
+        tempo_restante = max(0, partida.duracao_total - tempo_atual)
+        
+        return Response({
+            'tempo_acumulado': tempo_atual,
+            'tempo_restante': tempo_restante,
+            'duracao_total': partida.duracao_total,
+            'em_execucao': em_execucao,
+            'pausado': partida.tempo_pausado is not None
+        })
+    
+    def _calcular_palpites(self, partida):
+        """Calcula acertos dos palpites após finalização da partida"""
+        palpites = Palpite.objects.filter(partida=partida)
+        for palpite in palpites:
+            palpite.acertou = (palpite.vencedor_apostado == partida.vencedor)
+            palpite.save()
+
+
+class PenalidadeViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para CRUD de Penalidades (RF-014)
+    GET /api/mobile/penalidades/ - Listar todas
+    POST /api/mobile/penalidades/ - Criar nova
+    GET /api/mobile/penalidades/{id}/ - Detalhes
+    PUT /api/mobile/penalidades/{id}/ - Atualizar
+    DELETE /api/mobile/penalidades/{id}/ - Deletar
+    """
+    queryset = Penalidade.objects.all().select_related('partida', 'equipe')
+    serializer_class = PenalidadeSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Permite filtrar por partida ou equipe"""
+        queryset = super().get_queryset()
+        
+        partida_id = self.request.query_params.get('partida', None)
+        equipe_id = self.request.query_params.get('equipe', None)
+        
+        if partida_id:
+            queryset = queryset.filter(partida_id=partida_id)
+        if equipe_id:
+            queryset = queryset.filter(equipe_id=equipe_id)
+        
+        return queryset.order_by('-registrado_em')
+    
+    @action(detail=False, methods=['get'])
+    def por_competicao(self, request):
+        """Lista penalidades de uma competição"""
+        competicao_id = request.query_params.get('competicao', None)
+        
+        if not competicao_id:
+            return Response(
+                {'error': 'ID da competição é obrigatório'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        penalidades = Penalidade.objects.filter(
+            partida__competicao_id=competicao_id
+        ).select_related('partida', 'equipe')
+        
+        serializer = self.get_serializer(penalidades, many=True)
+        return Response(serializer.data)
+
+
+class PalpiteViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para Sistema de Palpites/Bolão (RF-018/RF-019)
+    GET /api/mobile/palpites/ - Listar palpites do usuário
+    POST /api/mobile/palpites/ - Criar novo palpite
+    GET /api/mobile/palpites/{id}/ - Detalhes
+    DELETE /api/mobile/palpites/{id}/ - Deletar palpite
+    """
+    queryset = Palpite.objects.all().select_related('usuario', 'partida', 'vencedor_apostado')
+    serializer_class = PalpiteSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Retorna apenas palpites do usuário logado"""
+        if self.request.user.is_authenticated:
+            try:
+                perfil = self.request.user.perfil
+                return Palpite.objects.filter(usuario=perfil).select_related('partida', 'vencedor_apostado')
+            except:
+                return Palpite.objects.none()
+        return Palpite.objects.none()
+    
+    def perform_create(self, serializer):
+        """Associa o palpite ao usuário logado"""
+        perfil = self.request.user.perfil
+        serializer.save(usuario=perfil)
+    
+    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    def ranking(self, request):
+        """Retorna ranking de usuários com mais acertos"""
+        from django.db.models import Count, Q
+        
+        ranking = PerfilUsuario.objects.annotate(
+            total_palpites=Count('palpites'),
+            acertos=Count('palpites', filter=Q(palpites__acertou=True))
+        ).filter(total_palpites__gt=0).order_by('-acertos', '-total_palpites')[:20]
+        
+        resultado = []
+        for perfil in ranking:
+            resultado.append({
+                'usuario': perfil.user.username,
+                'total_palpites': perfil.total_palpites,
+                'acertos': perfil.acertos,
+                'percentual': round((perfil.acertos / perfil.total_palpites * 100), 2) if perfil.total_palpites > 0 else 0
+            })
+        
+        return Response({'ranking': resultado})
+    
+    @action(detail=False, methods=['get'])
+    def disponiveis(self, request):
+        """Lista partidas disponíveis para palpite (agendadas)"""
+        partidas = Partida.objects.filter(status='agendada').select_related('competicao', 'equipe_a', 'equipe_b')
+        
+        resultado = []
+        for partida in partidas:
+            # Verifica se o usuário já fez palpite nesta partida
+            ja_palpitou = False
+            if request.user.is_authenticated:
+                try:
+                    perfil = request.user.perfil
+                    ja_palpitou = Palpite.objects.filter(usuario=perfil, partida=partida).exists()
+                except:
+                    pass
+            
+            resultado.append({
+                'partida_id': partida.id,
+                'competicao': partida.competicao.nome,
+                'rodada': partida.rodada,
+                'numero_partida': partida.numero_partida,
+                'equipe_a': partida.equipe_a.nome if partida.equipe_a else None,
+                'equipe_b': partida.equipe_b.nome if partida.equipe_b else None,
+                'ja_palpitou': ja_palpitou
+            })
+        
+        return Response({'partidas_disponiveis': resultado})
+
+
+class DesafioViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para Desafios entre Instituições (RF-004)
+    GET /api/mobile/desafios/ - Listar desafios
+    POST /api/mobile/desafios/ - Criar novo desafio
+    GET /api/mobile/desafios/{id}/ - Detalhes
+    """
+    queryset = Desafio.objects.all().select_related('instituicao_origem', 'instituicao_destino')
+    serializer_class = DesafioSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Filtra desafios por instituição do usuário"""
+        queryset = super().get_queryset()
+        
+        # Filtrar por instituição se o usuário tiver uma
+        try:
+            perfil = self.request.user.perfil
+            if perfil.instituicao:
+                queryset = queryset.filter(
+                    Q(instituicao_origem=perfil.instituicao) | 
+                    Q(instituicao_destino=perfil.instituicao)
+                )
+        except:
+            pass
+        
+        return queryset.order_by('-criado_em')
+    
+    @action(detail=True, methods=['post'])
+    def aceitar(self, request, pk=None):
+        """Aceita um desafio"""
+        desafio = self.get_object()
+        
+        # Verifica se o usuário pertence à instituição destino
+        try:
+            perfil = request.user.perfil
+            if perfil.instituicao != desafio.instituicao_destino:
+                return Response(
+                    {'error': 'Você não tem permissão para aceitar este desafio'},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+        except:
+            return Response(
+                {'error': 'Usuário sem instituição associada'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        if desafio.status != 'pendente':
+            return Response(
+                {'error': 'Desafio já foi respondido'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        desafio.status = 'aceito'
+        desafio.save()
+        
+        return Response({'message': 'Desafio aceito com sucesso'})
+    
+    @action(detail=True, methods=['post'])
+    def recusar(self, request, pk=None):
+        """Recusa um desafio"""
+        desafio = self.get_object()
+        
+        # Verifica se o usuário pertence à instituição destino
+        try:
+            perfil = request.user.perfil
+            if perfil.instituicao != desafio.instituicao_destino:
+                return Response(
+                    {'error': 'Você não tem permissão para recusar este desafio'},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+        except:
+            return Response(
+                {'error': 'Usuário sem instituição associada'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        if desafio.status != 'pendente':
+            return Response(
+                {'error': 'Desafio já foi respondido'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        desafio.status = 'recusado'
+        desafio.save()
+        
+        return Response({'message': 'Desafio recusado'})
+
+
+class PatrocinadorViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para Patrocinadores (RF-021)
+    GET /api/mobile/patrocinadores/ - Listar todos
+    POST /api/mobile/patrocinadores/ - Criar novo
+    GET /api/mobile/patrocinadores/{id}/ - Detalhes
+    PUT /api/mobile/patrocinadores/{id}/ - Atualizar
+    DELETE /api/mobile/patrocinadores/{id}/ - Deletar
+    """
+    queryset = Patrocinador.objects.all()
+    serializer_class = PatrocinadorSerializer
+    
+    def get_permissions(self):
+        """Permite GET sem autenticação, mas POST/PUT/DELETE requer autenticação"""
+        if self.action in ['list', 'retrieve', 'globais', 'por_competicao']:
+            return [AllowAny()]
+        return [IsAuthenticated()]
+    
+    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    def globais(self, request):
+        """Retorna patrocinadores globais"""
+        patrocinadores = Patrocinador.objects.filter(competicao__isnull=True)
+        serializer = self.get_serializer(patrocinadores, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    def por_competicao(self, request):
+        """Retorna patrocinadores de uma competição específica"""
+        competicao_id = request.query_params.get('competicao', None)
+        
+        if not competicao_id:
+            return Response(
+                {'error': 'ID da competição é obrigatório'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Patrocinadores específicos da competição + globais
+        patrocinadores = Patrocinador.objects.filter(
+            Q(competicao_id=competicao_id) | Q(competicao__isnull=True)
+        )
+        
+        serializer = self.get_serializer(patrocinadores, many=True)
+        return Response(serializer.data)
+
+
+# --- RF-012: ViewSet para Súmula Digital ---
+
+class SumulaViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para Súmula Digital (RF-012)
+    GET /api/mobile/sumulas/ - Listar todas
+    POST /api/mobile/sumulas/ - Criar nova
+    GET /api/mobile/sumulas/{id}/ - Detalhes
+    PUT /api/mobile/sumulas/{id}/ - Atualizar
+    DELETE /api/mobile/sumulas/{id}/ - Deletar
+    """
+    queryset = Sumula.objects.all().select_related('partida', 'juiz', 'validada_por')
+    serializer_class = SumulaSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Permite filtrar por partida ou competição"""
+        queryset = super().get_queryset()
+        
+        partida_id = self.request.query_params.get('partida', None)
+        competicao_id = self.request.query_params.get('competicao', None)
+        status_filter = self.request.query_params.get('status', None)
+        
+        if partida_id:
+            queryset = queryset.filter(partida_id=partida_id)
+        if competicao_id:
+            queryset = queryset.filter(partida__competicao_id=competicao_id)
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        
+        return queryset.order_by('-criada_em')
+    
+    @action(detail=True, methods=['post'])
+    def validar(self, request, pk=None):
+        """Valida a súmula (torna imutável - RN-007)"""
+        sumula = self.get_object()
+        
+        if sumula.status == 'validada':
+            return Response(
+                {'error': 'Súmula já está validada'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        from django.utils import timezone
+        sumula.status = 'validada'
+        sumula.validada_em = timezone.now()
+        
+        try:
+            sumula.validada_por = request.user.perfil
+        except:
+            pass
+        
+        sumula.save()
+        
+        # Criar log de auditoria
+        AuditLog.objects.create(
+            usuario=request.user,
+            acao='validar',
+            modelo='Sumula',
+            objeto_id=sumula.id,
+            descricao=f'Súmula validada por {request.user.username}',
+            ip_address=self._get_client_ip(request)
+        )
+        
+        return Response({
+            'message': 'Súmula validada com sucesso',
+            'validada_em': sumula.validada_em
+        })
+    
+    @action(detail=True, methods=['post'])
+    def adicionar_item(self, request, pk=None):
+        """Adiciona item de pontuação à súmula"""
+        sumula = self.get_object()
+        
+        if sumula.status == 'validada':
+            return Response(
+                {'error': 'Súmula validada não pode ser editada (RN-007)'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        data = request.data.copy()
+        data['sumula'] = sumula.id
+        
+        serializer = ItemSumulaSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save(sumula=sumula)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    @action(detail=True, methods=['get'])
+    def itens(self, request, pk=None):
+        """Lista todos os itens da súmula"""
+        sumula = self.get_object()
+        itens = sumula.itens.all().order_by('timestamp')
+        serializer = ItemSumulaSerializer(itens, many=True)
+        return Response(serializer.data)
+    
+    def _get_client_ip(self, request):
+        """Obtém o IP do cliente"""
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            ip = x_forwarded_for.split(',')[0]
+        else:
+            ip = request.META.get('REMOTE_ADDR')
+        return ip
+
+
+# --- RF-023: ViewSet para Certificados ---
+
+class CertificadoViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para Certificados Automáticos (RF-023)
+    GET /api/mobile/certificados/ - Listar todos
+    POST /api/mobile/certificados/ - Criar novo
+    GET /api/mobile/certificados/{id}/ - Detalhes
+    """
+    queryset = Certificado.objects.all().select_related('competicao', 'equipe')
+    serializer_class = CertificadoSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Permite filtrar por competição ou equipe"""
+        queryset = super().get_queryset()
+        
+        competicao_id = self.request.query_params.get('competicao', None)
+        equipe_id = self.request.query_params.get('equipe', None)
+        
+        if competicao_id:
+            queryset = queryset.filter(competicao_id=competicao_id)
+        if equipe_id:
+            queryset = queryset.filter(equipe_id=equipe_id)
+        
+        return queryset.order_by('-gerado_em')
+    
+    @action(detail=False, methods=['post'])
+    def gerar_todos(self, request):
+        """Gera certificados para todos os participantes de uma competição"""
+        competicao_id = request.data.get('competicao_id')
+        
+        if not competicao_id:
+            return Response(
+                {'error': 'ID da competição é obrigatório'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            competicao = Competicao.objects.get(id=competicao_id)
+        except Competicao.DoesNotExist:
+            return Response(
+                {'error': 'Competição não encontrada'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        certificados_criados = []
+        
+        # Certificados de participação para todas as equipes
+        for equipe in competicao.equipes_participantes.all():
+            cert, created = Certificado.objects.get_or_create(
+                competicao=competicao,
+                equipe=equipe,
+                tipo='participacao',
+                defaults={'descricao_adicional': f'Participação em {competicao.nome}'}
+            )
+            if created:
+                certificados_criados.append(cert)
+        
+        return Response({
+            'message': f'{len(certificados_criados)} certificados criados',
+            'certificados': CertificadoSerializer(certificados_criados, many=True).data
+        })
+    
+    @action(detail=True, methods=['post'])
+    def gerar_pdf(self, request, pk=None):
+        """Gera o PDF do certificado"""
+        certificado = self.get_object()
+        
+        try:
+            from .services.certificate_generator import CertificateGenerator
+            CertificateGenerator.gerar_certificado(certificado)
+            
+            return Response({
+                'message': 'PDF gerado com sucesso',
+                'url': certificado.arquivo_pdf.url if certificado.arquivo_pdf else None
+            })
+        except Exception as e:
+            return Response(
+                {'error': f'Erro ao gerar PDF: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+    
+    @action(detail=True, methods=['post'])
+    def enviar_email(self, request, pk=None):
+        """Envia certificado por email"""
+        certificado = self.get_object()
+        
+        if not certificado.arquivo_pdf:
+            return Response(
+                {'error': 'PDF não foi gerado ainda'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        try:
+            from .services.certificate_generator import CertificateGenerator
+            CertificateGenerator.enviar_por_email(certificado)
+            
+            from django.utils import timezone
+            certificado.enviado_email = True
+            certificado.enviado_em = timezone.now()
+            certificado.save()
+            
+            return Response({'message': 'Email enviado com sucesso'})
+        except Exception as e:
+            return Response(
+                {'error': f'Erro ao enviar email: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+# --- RN-007: ViewSet para Audit Log (somente leitura) ---
+
+class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    ViewSet para consulta de logs de auditoria (RN-007)
+    GET /api/mobile/audit-logs/ - Listar todos
+    GET /api/mobile/audit-logs/{id}/ - Detalhes
+    """
+    queryset = AuditLog.objects.all()
+    serializer_class = AuditLogSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        """Permite filtrar por modelo, usuário ou ação"""
+        queryset = super().get_queryset()
+        
+        modelo = self.request.query_params.get('modelo', None)
+        usuario_id = self.request.query_params.get('usuario', None)
+        acao = self.request.query_params.get('acao', None)
+        
+        if modelo:
+            queryset = queryset.filter(modelo=modelo)
+        if usuario_id:
+            queryset = queryset.filter(usuario_id=usuario_id)
+        if acao:
+            queryset = queryset.filter(acao=acao)
+        
+        return queryset
+
+
+# --- RF-022: ViewSet para Marketplace ---
+
+class MarketplaceViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para Marketplace de Peças (RF-022)
+    GET /api/mobile/marketplace/ - Listar anúncios
+    POST /api/mobile/marketplace/ - Criar anúncio
+    GET /api/mobile/marketplace/{id}/ - Detalhes
+    PUT /api/mobile/marketplace/{id}/ - Atualizar
+    DELETE /api/mobile/marketplace/{id}/ - Deletar
+    """
+    queryset = AnuncioMarketplace.objects.all()
+    serializer_class = AnuncioMarketplaceSerializer
+    
+    def get_permissions(self):
+        """GET público, POST/PUT/DELETE autenticado"""
+        if self.action in ['list', 'retrieve']:
+            return [AllowAny()]
+        return [IsAuthenticated()]
+    
+    def get_queryset(self):
+        """Filtrar por tipo, status ou equipe"""
+        queryset = super().get_queryset()
+        
+        tipo = self.request.query_params.get('tipo', None)
+        status_filter = self.request.query_params.get('status', None)
+        equipe_id = self.request.query_params.get('equipe', None)
+        
+        if tipo:
+            queryset = queryset.filter(tipo=tipo)
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        if equipe_id:
+            queryset = queryset.filter(equipe_id=equipe_id)
+        
+        # Apenas anúncios ativos por padrão
+        if not status_filter:
+            queryset = queryset.filter(status='ativo')
+        
+        return queryset
+    
+    @action(detail=True, methods=['post'])
+    def marcar_reservado(self, request, pk=None):
+        """Marca anúncio como reservado"""
+        anuncio = self.get_object()
+        anuncio.status = 'reservado'
+        anuncio.save()
+        return Response({'message': 'Anúncio marcado como reservado'})
+    
+    @action(detail=True, methods=['post'])
+    def marcar_concluido(self, request, pk=None):
+        """Marca anúncio como concluído"""
+        anuncio = self.get_object()
+        anuncio.status = 'concluido'
+        anuncio.save()
+        return Response({'message': 'Anúncio marcado como concluído'})
+
+
+# --- RF-024/RF-025: Endpoints para Relatórios e Gráficos ---
+
+class RelatoriosAPIView(APIView):
+    """
+    API para geração de relatórios estatísticos (RF-025)
+    GET /api/mobile/relatorios/instituicao/{id}/?ano={ano}
+    """
+    permission_classes = [IsAuthenticated]
+    
+    def get(self, request, instituicao_id):
+        """Gera relatório de uma instituição"""
+        try:
+            instituicao = Instituicao.objects.get(id=instituicao_id)
+        except Instituicao.DoesNotExist:
+            return Response(
+                {'error': 'Instituição não encontrada'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        ano = request.query_params.get('ano', None)
+        if ano:
+            ano = int(ano)
+        
+        from .services.report_generator import ReportGenerator
+        relatorio = ReportGenerator.gerar_relatorio_instituicao(instituicao, ano)
+        
+        return Response(relatorio)
+
+
+class RadarChartAPIView(APIView):
+    """
+    API para métricas de radar chart (RF-024)
+    GET /api/mobile/radar-chart/equipe/{id}/
+    """
+    permission_classes = [AllowAny]
+    
+    def get(self, request, equipe_id):
+        """Retorna métricas para gráfico de radar"""
+        try:
+            equipe = Equipe.objects.get(id=equipe_id)
+        except Equipe.DoesNotExist:
+            return Response(
+                {'error': 'Equipe não encontrada'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        
+        from .services.report_generator import ReportGenerator
+        metricas = ReportGenerator.gerar_metricas_equipe(equipe)
+        
+        return Response({
+            'equipe': equipe.nome,
+            'metricas': metricas
+        })

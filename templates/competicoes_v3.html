@@ -1,0 +1,230 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Competições</title>
+    <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/competicoes.css' %}?v=1.2">
+</head>
+
+<body id="page-body">
+    <div class="background-aurora">
+        <div class="aurora-shape shape-1"></div>
+        <div class="aurora-shape shape-2"></div>
+        <div class="aurora-shape shape-3"></div>
+    </div>
+    <main>
+        {% if messages %}
+        <div class="container messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} glass-pane">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <section class="competicoes-section">
+            <div class="container">
+                <div class="page-header">
+                    <div class="title-container">
+                        <h1 class="section-title">Gerenciar Competições</h1>
+                        <p class="section-subtitle">Crie, edite e organize as competições da plataforma.</p>
+                    </div>
+                    <div class="actions-container">
+                        <button class="action-button primary-button" id="open-create-competition-modal">
+                            <i class="fas fa-plus"></i> Nova Competição
+                        </button>
+                    </div>
+                </div>
+                <div class="competitions-list-container glass-pane">
+                    <div class="table-responsive">
+                        <table class="data-table" id="competitions-table"
+                            data-delete-url-template="{% url 'core:competicao_deletar' 0 %}"
+                            data-toggle-url-template="{% url 'core:competicao_toggle_status' 0 %}"
+                            data-details-url-template="{% url 'core:competicao_detalhes' 0 %}"
+                            data-edit-url-template="{% url 'core:competicao_editar' 0 %}"
+                            data-params-details-url-template="{% url 'core:competicao_parametros_detalhes' 0 %}"
+                            data-params-save-url-template="{% url 'core:competicao_parametros_salvar' 0 %}">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Data</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="competitions-table-body">
+                                {% for comp in competicoes %}
+                                <tr data-id="{{ comp.id }}">
+                                    <td data-label="Nome">{{ comp.nome }}</td>
+                                    <td data-label="Data">{{ comp.data|date:'d/m/Y' }}</td>
+                                    <td data-label="Status">
+                                        <span class="status-badge status-{{ comp.status }}">
+                                            {{ comp.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="action-buttons-cell" data-label="Ações">
+                                        <a href="{% url 'core:gerenciar_chaves' comp.id %}" class="action-icon-button"
+                                            title="Gerenciar Chaves">
+                                            <i class="fas fa-sitemap"></i>
+                                        </a>
+                                        <button class="action-icon-button edit-competition-button"
+                                            data-id="{{ comp.id }}" title="Editar Competição">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-icon-button params-competition-button"
+                                            data-id="{{ comp.id }}" title="Definir Parâmetros Detalhados">
+                                            <i class="fas fa-cog"></i>
+                                        </button>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" class="toggle-status-input" data-id="{{ comp.id }}"
+                                                {% if 'active' in comp.status %}checked{% endif %}>
+                                            <span class="slider round"></span>
+                                        </label>
+                                        <button class="action-icon-button delete-competition-button"
+                                            data-id="{{ comp.id }}" title="Excluir Competição">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 20px;">Nenhuma competição
+                                        encontrada.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Criação/Edição -->
+    <div id="competition-modal" class="modal">
+        <div class="modal-content glass-pane">
+            <span class="close-button">&times;</span>
+            <h2 id="modal-title">Nova Competição</h2>
+            <form id="competition-form" method="POST" data-create-url="{% url 'core:competicao_criar' %}">
+                {% csrf_token %}
+                <input type="hidden" id="competition-id" name="id">
+                <div class="form-group">
+                    <label for="competition-name">Nome da Competição</label>
+                    <input type="text" id="competition-name" name="nome" required
+                        placeholder="Ex: Torneio de Robótica 2024">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="competition-date">Data</label>
+                        <input type="date" id="competition-date" name="data" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="competition-description">Descrição</label>
+                    <textarea id="competition-description" name="descricao" rows="3"
+                        placeholder="Breve resumo da competição..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Selecione a Modalidade</label>
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-modality" placeholder="Filtrar modalidades...">
+                    </div>
+                    <ul class="checkbox-list modalidade-list" id="competition-modality-list">
+                        {% for mod in modalidades_disponiveis %}
+                        <li>
+                            <input type="checkbox" name="modalidade_id" value="{{ mod.id }}" id="mod-{{ mod.id }}">
+                            <label for="mod-{{ mod.id }}">{{ mod.nome }}</label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label>Selecione as Equipes Participantes</label>
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-teams" placeholder="Filtrar equipes...">
+                    </div>
+                    <ul class="checkbox-list" id="competition-participating-teams">
+                        {% for equipe in equipes_disponiveis %}
+                        <li>
+                            <input type="checkbox" name="participantes" value="{{ equipe.id }}"
+                                id="team-{{ equipe.id }}">
+                            <label for="team-{{ equipe.id }}">{{ equipe.nome }}</label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="action-button primary-button">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Parâmetros -->
+    <div id="params-modal" class="modal">
+        <div class="modal-content glass-pane">
+            <span class="close-button">&times;</span>
+            <h2>Parâmetros: <span id="current-competition-name-params"></span></h2>
+            <form id="params-form" method="POST">
+                {% csrf_token %}
+                <input type="hidden" id="params-competition-id" name="id">
+                <div class="form-group">
+                    <label for="param-rules-description">Regras Adicionais / Descrição Técnica</label>
+                    <textarea id="param-rules-description" name="regras_descricao_extra" rows="5"
+                        placeholder="Especifique regras extras para esta edição..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="param-scoring-type">Tipo de Pontuação Predominante</label>
+                        <input type="text" id="param-scoring-type" name="tipo_pontuacao"
+                            placeholder="Ex: Pontos Acumulativos">
+                    </div>
+                    <div class="form-group">
+                        <label for="param-max-teams">Limite de Equipes (opcional)</label>
+                        <input type="number" id="param-max-teams" name="max_equipes" placeholder="Sem limite">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="action-button primary-button">Salvar Parâmetros</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Deletar -->
+    <div id="delete-confirm-modal" class="modal">
+        <div class="modal-content glass-pane">
+            <span class="close-button">&times;</span>
+            <h2>Excluir Competição</h2>
+            <p>Tem certeza que deseja excluir a competição <strong id="competition-to-delete-name"></strong>?</p>
+            <p class="warning-text">Esta ação é irreversível e removerá todos os dados vinculados.</p>
+            <form id="delete-form" method="POST">
+                {% csrf_token %}
+                <div class="modal-actions">
+                    <button type="button" class="action-button back-button" id="cancel-delete">Cancelar</button>
+                    <button type="submit" class="action-button danger-button">Excluir Permanentemente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="{% static 'js/competicoes_django.js' %}"></script>
+</body>
+
+</html>

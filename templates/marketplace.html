@@ -1,0 +1,254 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace | BotScore</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .marketplace-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .anuncios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .anuncio-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .anuncio-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .anuncio-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .anuncio-content {
+            padding: 1.5rem;
+        }
+
+        .anuncio-tipo {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .tipo-venda {
+            background: #10b981;
+            color: white;
+        }
+
+        .tipo-troca {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .tipo-doacao {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .anuncio-titulo {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+            color: #1f2937;
+        }
+
+        .anuncio-preco {
+            font-size: 1.5rem;
+            color: #10b981;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .anuncio-equipe {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin: 0.5rem 0;
+        }
+
+        .anuncio-contato {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-contato {
+            width: 100%;
+            padding: 0.75rem;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn-contato:hover {
+            background: #2563eb;
+        }
+
+        .btn-novo {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 2rem;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s;
+        }
+
+        .btn-novo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.6);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="marketplace-container">
+        <h1><i class="fas fa-store"></i> Marketplace de Equipamentos</h1>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filtrarPor('todos')">Todos</button>
+            <button class="filter-btn" onclick="filtrarPor('venda')">Venda</button>
+            <button class="filter-btn" onclick="filtrarPor('troca')">Troca</button>
+            <button class="filter-btn" onclick="filtrarPor('doacao')">Doação</button>
+        </div>
+
+        <div class="anuncios-grid" id="anunciosGrid">
+            <!-- Preenchido via JavaScript -->
+        </div>
+
+        <button class="btn-novo" onclick="novoAnuncio()">
+            <i class="fas fa-plus"></i> Novo Anúncio
+        </button>
+    </div>
+
+    <script>
+        let anuncios = [];
+
+        async function carregarAnuncios(tipo = null) {
+            try {
+                let url = '/api/mobile/marketplace/';
+                if (tipo && tipo !== 'todos') {
+                    url += `?tipo=${tipo}`;
+                }
+
+                const response = await fetch(url);
+                const data = await response.json();
+                anuncios = data.results || data;
+                exibirAnuncios();
+            } catch (error) {
+                console.error('Erro ao carregar anúncios:', error);
+            }
+        }
+
+        function exibirAnuncios() {
+            const grid = document.getElementById('anunciosGrid');
+
+            if (anuncios.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Nenhum anúncio encontrado.</p>';
+                return;
+            }
+
+            grid.innerHTML = anuncios.map(anuncio => `
+                <div class="anuncio-card">
+                    ${anuncio.imagem_principal ?
+                    `<img src="${anuncio.imagem_principal}" class="anuncio-image" alt="${anuncio.titulo}">` :
+                    `<div class="anuncio-image"></div>`
+                }
+                    <div class="anuncio-content">
+                        <span class="anuncio-tipo tipo-${anuncio.tipo}">${anuncio.tipo_display}</span>
+                        <h3 class="anuncio-titulo">${anuncio.titulo}</h3>
+                        <p>${anuncio.descricao}</p>
+                        ${anuncio.preco ? `<div class="anuncio-preco">R$ ${parseFloat(anuncio.preco).toFixed(2)}</div>` : ''}
+                        <div class="anuncio-equipe">
+                            <i class="fas fa-users"></i> ${anuncio.equipe_nome}
+                        </div>
+                        <div class="anuncio-contato">
+                            <button class="btn-contato" onclick="mostrarContato(${anuncio.id})">
+                                <i class="fas fa-envelope"></i> Ver Contato
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filtrarPor(tipo) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            carregarAnuncios(tipo);
+        }
+
+        function mostrarContato(id) {
+            const anuncio = anuncios.find(a => a.id === id);
+            if (anuncio) {
+                alert(`Contato: ${anuncio.contato_nome}\nEmail: ${anuncio.contato_email}${anuncio.contato_telefone ? '\nTelefone: ' + anuncio.contato_telefone : ''}`);
+            }
+        }
+
+        function novoAnuncio() {
+            window.location.href = '/admin/marketplace/novo/';
+        }
+
+        // Carregar ao iniciar
+        carregarAnuncios();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Súmula Digital | BotScore</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .sumula-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .cronometro {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .cronometro-display {
+            font-size: 4rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            margin: 1rem 0;
+        }
+
+        .cronometro-controles {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .btn-cronometro {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-iniciar {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-pausar {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-resetar {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-cronometro:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .pontuacao-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .equipe-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .equipe-header {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        .criterio-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            background: #f3f4f6;
+            border-radius: 8px;
+        }
+
+        .btn-add-ponto {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-add-ponto:hover {
+            background: #2563eb;
+            transform: scale(1.1);
+        }
+
+        .historico {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .historico-item {
+            padding: 0.75rem;
+            border-left: 4px solid #3b82f6;
+            margin: 0.5rem 0;
+            background: #f9fafb;
+        }
+
+        .btn-validar {
+            background: #10b981;
+            color: white;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .btn-validar:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sumula-container">
+        <h1><i class="fas fa-clipboard-list"></i> Súmula Digital</h1>
+
+        <!-- Cronômetro -->
+        <div class="cronometro">
+            <h2>Cronômetro da Partida</h2>
+            <div class="cronometro-display" id="cronometroDisplay">00:00</div>
+            <div class="cronometro-controles">
+                <button class="btn-cronometro btn-iniciar" onclick="iniciarCronometro()">
+                    <i class="fas fa-play"></i> Iniciar
+                </button>
+                <button class="btn-cronometro btn-pausar" onclick="pausarCronometro()">
+                    <i class="fas fa-pause"></i> Pausar
+                </button>
+                <button class="btn-cronometro btn-resetar" onclick="resetarCronometro()">
+                    <i class="fas fa-redo"></i> Resetar
+                </button>
+            </div>
+        </div>
+
+        <!-- Pontuação -->
+        <div class="pontuacao-grid" id="pontuacaoGrid">
+            <!-- Será preenchido via JavaScript -->
+        </div>
+
+        <!-- Histórico -->
+        <div class="historico">
+            <h3><i class="fas fa-history"></i> Histórico de Eventos</h3>
+            <div id="historicoLista">
+                <!-- Será preenchido via JavaScript -->
+            </div>
+        </div>
+
+        <!-- Botão Validar -->
+        <button class="btn-validar" onclick="validarSumula()" id="btnValidar">
+            <i class="fas fa-check-circle"></i> Validar Súmula
+        </button>
+    </div>
+
+    <script src="{% static 'js/cronometro.js' %}"></script>
+    <script src="{% static 'js/sumula.js' %}"></script>
+</body>
+
+</html>

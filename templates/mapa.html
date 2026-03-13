@@ -1,0 +1,274 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa de Instituições | BotScore</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        .mapa-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            height: 100vh;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 1.5rem;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .filtros {
+            margin-bottom: 1.5rem;
+        }
+
+        .filtro-group {
+            margin-bottom: 1rem;
+        }
+
+        .filtro-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .filtro-group input,
+        .filtro-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .btn-buscar {
+            width: 100%;
+            padding: 0.75rem;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-minha-localizacao {
+            width: 100%;
+            padding: 0.75rem;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .resultados {
+            margin-top: 1.5rem;
+        }
+
+        .resultado-item {
+            background: #f9fafb;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .resultado-item:hover {
+            background: #e5e7eb;
+            transform: translateX(5px);
+        }
+
+        .resultado-nome {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .resultado-distancia {
+            color: #3b82f6;
+            font-size: 0.875rem;
+        }
+
+        #map {
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="mapa-container">
+        <div class="sidebar">
+            <h2><i class="fas fa-map-marked-alt"></i> Buscar Instituições</h2>
+
+            <button class="btn-minha-localizacao" onclick="usarMinhaLocalizacao()">
+                <i class="fas fa-crosshairs"></i> Usar Minha Localização
+            </button>
+
+            <div class="filtros">
+                <div class="filtro-group">
+                    <label>Latitude</label>
+                    <input type="number" step="0.000001" id="latInput" placeholder="-12.9714">
+                </div>
+                <div class="filtro-group">
+                    <label>Longitude</label>
+                    <input type="number" step="0.000001" id="lngInput" placeholder="-38.5014">
+                </div>
+                <div class="filtro-group">
+                    <label>Raio (km)</label>
+                    <input type="number" id="raioInput" value="50" min="1" max="500">
+                </div>
+                <button class="btn-buscar" onclick="buscarInstituicoes()">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+            </div>
+
+            <div class="resultados">
+                <h3>Resultados (<span id="totalResultados">0</span>)</h3>
+                <div id="listaResultados"></div>
+            </div>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <script>
+        let map;
+        let markers = [];
+        let circleRadius;
+
+        // Inicializar mapa
+        function initMap() {
+            map = L.map('map').setView([-12.9714, -38.5014], 10);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+        }
+
+        function usarMinhaLocalizacao() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    document.getElementById('latInput').value = lat;
+                    document.getElementById('lngInput').value = lng;
+
+                    map.setView([lat, lng], 12);
+
+                    // Adicionar marcador da localização atual
+                    L.marker([lat, lng], {
+                        icon: L.icon({
+                            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+                            iconSize: [25, 41],
+                            iconAnchor: [12, 41]
+                        })
+                    }).addTo(map).bindPopup('Você está aqui');
+
+                    buscarInstituicoes();
+                }, error => {
+                    alert('Erro ao obter localização: ' + error.message);
+                });
+            } else {
+                alert('Geolocalização não suportada pelo navegador');
+            }
+        }
+
+        async function buscarInstituicoes() {
+            const lat = parseFloat(document.getElementById('latInput').value);
+            const lng = parseFloat(document.getElementById('lngInput').value);
+            const raio = parseFloat(document.getElementById('raioInput').value);
+
+            if (!lat || !lng) {
+                alert('Preencha latitude e longitude');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/mobile/instituicoes/buscar_proximas/?lat=${lat}&lng=${lng}&raio=${raio}`);
+                const data = await response.json();
+
+                exibirResultados(data);
+                exibirNoMapa(data, lat, lng, raio);
+            } catch (error) {
+                console.error('Erro:', error);
+            }
+        }
+
+        function exibirResultados(data) {
+            document.getElementById('totalResultados').textContent = data.total;
+
+            const lista = document.getElementById('listaResultados');
+            lista.innerHTML = data.resultados.map(inst => `
+                <div class="resultado-item" onclick="focarInstituicao(${inst.latitude}, ${inst.longitude})">
+                    <div class="resultado-nome">${inst.nome}</div>
+                    <div class="resultado-distancia">
+                        <i class="fas fa-map-marker-alt"></i> ${inst.distancia_km} km
+                    </div>
+                    <small>${inst.cidade}, ${inst.estado}</small>
+                </div>
+            `).join('');
+        }
+
+        function exibirNoMapa(data, centerLat, centerLng, raio) {
+            // Limpar marcadores anteriores
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+            if (circleRadius) map.removeLayer(circleRadius);
+
+            // Adicionar círculo de raio
+            circleRadius = L.circle([centerLat, centerLng], {
+                radius: raio * 1000, // converter para metros
+                color: '#3b82f6',
+                fillColor: '#3b82f6',
+                fillOpacity: 0.1
+            }).addTo(map);
+
+            // Adicionar marcadores
+            data.resultados.forEach(inst => {
+                const marker = L.marker([inst.latitude, inst.longitude])
+                    .addTo(map)
+                    .bindPopup(`
+                        <strong>${inst.nome}</strong><br>
+                        ${inst.endereco || ''}<br>
+                        <small>${inst.distancia_km} km de distância</small>
+                    `);
+                markers.push(marker);
+            });
+
+            // Ajustar zoom para mostrar todos os marcadores
+            if (data.resultados.length > 0) {
+                const bounds = L.latLngBounds(data.resultados.map(i => [i.latitude, i.longitude]));
+                map.fitBounds(bounds, { padding: [50, 50] });
+            }
+        }
+
+        function focarInstituicao(lat, lng) {
+            map.setView([lat, lng], 15);
+
+            // Encontrar e abrir popup do marcador
+            markers.forEach(m => {
+                if (m.getLatLng().lat === lat && m.getLatLng().lng === lng) {
+                    m.openPopup();
+                }
+            });
+        }
+
+        initMap();
+    </script>
+</body>
+
+</html>

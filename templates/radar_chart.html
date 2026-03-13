@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil da Equipe - Gráfico de Radar</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Satoshi', sans-serif;
+        }
+
+        .radar-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #58a6ff;
+            margin-bottom: 2rem;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="radar-container">
+        <h1 id="equipeNome">Desempenho da Equipe</h1>
+        <div class="chart-wrapper">
+            <canvas id="radarChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Obter ID da equipe da URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const equipeId = urlParams.get('equipe');
+
+        async function carregarRadarChart() {
+            try {
+                const response = await fetch(`/api/mobile/radar-chart/equipe/${equipeId}/`);
+                const data = await response.json();
+
+                document.getElementById('equipeNome').textContent = `Desempenho: ${data.equipe}`;
+
+                const ctx = document.getElementById('radarChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: [
+                            'Taxa de Vitória',
+                            'Pontuação Média',
+                            'Participação',
+                            'Popularidade',
+                            'Disciplina'
+                        ],
+                        datasets: [{
+                            label: data.equipe,
+                            data: [
+                                data.metricas.taxa_vitoria,
+                                data.metricas.pontuacao_media,
+                                data.metricas.participacao,
+                                data.metricas.popularidade,
+                                data.metricas.disciplina
+                            ],
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            borderColor: 'rgb(59, 130, 246)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgb(59, 130, 246)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(59, 130, 246)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    stepSize: 20
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Erro ao carregar radar chart:', error);
+            }
+        }
+
+        if (equipeId) {
+            carregarRadarChart();
+        }
+    </script>
+</body>
+
+</html>

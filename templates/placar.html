@@ -6,16 +6,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Placar ao Vivo | Plataforma Robótica IFBA</title>
-
     <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/placar.css' %}">
 </head>
@@ -28,7 +24,7 @@
         <div class="aurora-shape shape-3"></div>
     </div>
 
-    <header class="main-header" id="main-header">
+    <header class="main-header scrolled" id="main-header">
         <div class="container">
             <a href="{% url 'core:index_publica' %}" class="logo">
                 <img src="{% static 'assets/logo.svg' %}" alt="Logo Plataforma Robótica IFBA">
@@ -42,12 +38,14 @@
                 <a href="{% url 'core:login' %}" class="login-link-mobile">Login</a>
             </nav>
             <div class="header-actions">
-                <button id="dark-mode-toggle" class="theme-toggle" aria-label="Alternar modo escuro">
+                <button id="dark-mode-toggle" class="theme-toggle" aria-label="Alternar modo escuro"
+                    style="display: none;">
                     <i class="fa-solid fa-moon"></i>
                 </button>
                 <a href="{% url 'core:login' %}" class="login-link">Login</a>
             </div>
-            <button class="hamburger" id="hamburger-menu" aria-label="Abrir menu" aria-controls="main-nav" aria-expanded="false">
+            <button class="hamburger" id="hamburger-menu" aria-label="Abrir menu" aria-controls="main-nav"
+                aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -55,21 +53,25 @@
         </div>
     </header>
 
-    <main>
+    <main style="padding-top: 100px;">
         <section class="placar-section">
             <div class="container">
                 <div class="placar-header">
-                    <h1 class="placar-title" id="placar-titulo-competicao">Painel Público</h1>
-                    <p class="placar-subtitle" id="placar-subtitulo-modalidade">Acompanhe os resultados da competição em tempo real.</p>
+                    <h1 class="placar-title section-title" id="placar-titulo-competicao" style="margin-bottom: 10px;">
+                        Painel Público</h1>
+                    <p class="placar-subtitle section-subtitle" id="placar-subtitulo-modalidade">Acompanhe os resultados
+                        da competição em
+                        tempo real.</p>
                     <span class="live-indicator">
                         <i class="fa-solid fa-circle"></i> AO VIVO
                     </span>
                 </div>
 
-                <div class="live-focus-container">
+                <div class="live-focus-container" style="margin-top: 40px;">
 
                     <div class="glass-pane placar-pane" id="placar-versus">
-                        <h2 class="pane-title">Confronto Atual (Ranking)</h2>
+                        <h2 class="pane-title" style="font-family: var(--font-family-mono); margin-bottom: 2rem;">
+                            Confronto Atual</h2>
                         <div class="versus-scoreboard">
                             <div class="team team-a">
                                 <span class="team-name" id="team-a-name">--</span>
@@ -83,57 +85,68 @@
                                 <span class="team-score" id="team-b-score">0</span>
                             </div>
                         </div>
-                        <div class="versus-info" id="versus-info">Rodada 0</div>
+                        <div class="versus-info" id="versus-info"
+                            style="font-family: var(--font-family-mono); opacity: 0.7;">Rodada 0</div>
                     </div>
 
                     <div class="live-video-container">
-
-                        <div class="twitch-video-wrapper">
-                            <iframe src="https://player.twitch.tv/?channel=juicyworldsbeauty&parent=localhost&parent=127.0.0.1" allowfullscreen="true" scrolling="no">
+                        <div class="twitch-video-wrapper glass-pane"
+                            style="padding: 0; overflow: hidden; border-radius: 16px;">
+                            <iframe
+                                src="https://player.twitch.tv/?channel=juicyworldsbeauty&parent=localhost&parent=127.0.0.1"
+                                allowfullscreen="true" scrolling="no" style="border: none;">
                             </iframe>
                         </div>
-
-                        <div class="twitch-chat-wrapper">
-                            <iframe id="chat_embed" src="https://www.twitch.tv/embed/juicyworldsbeauty/chat?parent=localhost&parent=127.0.0.1&darkpopout" width="100%" height="100%">
+                        <div class="twitch-chat-wrapper glass-pane"
+                            style="padding: 0; overflow: hidden; border-radius: 16px;">
+                            <iframe id="chat_embed"
+                                src="https://www.twitch.tv/embed/juicyworldsbeauty/chat?parent=localhost&parent=127.0.0.1&darkpopout"
+                                width="100%" height="100%" style="border: none;">
                             </iframe>
                         </div>
-
                     </div>
                 </div>
 
-                <div class="tabs-container">
-                    <div class="tab-nav">
-                        <button class="tab-button active" data-target="#placar-geral">
+                <div class="tabs-container" style="margin-top: 40px;">
+                    <div class="tab-nav" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <button class="tab-button active action-button primary-button" data-target="#placar-geral"
+                            style="border-radius: 12px;">
                             <i class="fa-solid fa-trophy"></i> Classificação Geral
                         </button>
-                        <button class="tab-button" data-target="#votacao-publica">
+                        <button class="tab-button action-button back-button" data-target="#votacao-publica"
+                            style="border-radius: 12px;">
                             <i class="fa-solid fa-check-to-slot"></i> Votação do Público
                         </button>
                     </div>
 
                     <div class="tab-content-container">
                         <div class="glass-pane placar-pane tab-pane active" id="placar-geral">
-                            <h2 class="pane-title">Classificação Geral (Até Rodada <span id="rodada-atual-display">0</span>)</h2>
-                            <table class="score-table">
-                                <thead>
-                                    <tr>
-                                        <th>Pos.</th>
-                                        <th>Equipe</th>
-                                        <th>Pontuação Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="general-ranking-body">
-                                    <tr>
-                                        <td colspan="3" style="text-align: center;">Carregando...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <h2 class="pane-title" style="font-family: var(--font-family-mono); margin-bottom: 1.5rem;">
+                                Classificação Geral (Até Rodada <span id="rodada-atual-display">0</span>)</h2>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Pos.</th>
+                                            <th>Equipe</th>
+                                            <th>Pontuação Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="general-ranking-body">
+                                        <tr>
+                                            <td colspan="3" style="text-align: center; padding: 2rem;">Carregando
+                                                classificação...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
 
                         <div class="glass-pane placar-pane tab-pane" id="votacao-publica">
-                            <h2 class="pane-title">Votação do Público</h2>
+                            <h2 class="pane-title" style="font-family: var(--font-family-mono); margin-bottom: 1.5rem;">
+                                Votação do Público</h2>
                             <div class="voting-results-container" id="voting-results-container">
-                                <p style="text-align: center;">Carregando...</p>
+                                <p style="text-align: center; padding: 2rem;">Carregando votação...</p>
                             </div>
                         </div>
                     </div>
@@ -145,7 +158,7 @@
 
     <footer class="main-footer">
         <div class="container">
-            <p>© 2025 Plataforma de Robótica — Instituto Federal da Bahia</p>
+            <p>© 2026 Plataforma de Robótica — Instituto Federal da Bahia</p>
         </div>
     </footer>
 
@@ -159,9 +172,7 @@
     <script>
         new window.VLibras.Widget('https://vlibras.gov.br/app');
     </script>
-
     <script id="api-urls" data-api-placar="{% url 'core:api_dados_placar_publico' %}"></script>
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="{% static 'js/script.js' %}"></script>

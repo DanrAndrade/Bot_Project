@@ -1,0 +1,158 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaves: {{ competicao.nome }}</title>
+    <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/chaves.css' %}">
+</head>
+
+<body id="page-body">
+    <div class="background-aurora">
+        <div class="aurora-shape shape-1"></div>
+        <div class="aurora-shape shape-2"></div>
+        <div class="aurora-shape shape-3"></div>
+    </div>
+
+    <main>
+        {% if messages %}
+        <div class="container messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} glass-pane">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <section class="chaves-section">
+            <div class="container">
+                <div class="page-header">
+                    <div class="title-container">
+                        <a href="{% url 'core:gerenciar_competicoes' %}" class="back-link"><i
+                                class="fas fa-arrow-left"></i> Voltar</a>
+                        <h1 class="section-title">Chaves: {{ competicao.nome }}</h1>
+                        <p class="section-subtitle">Acompanhe e gerencie o chaveamento da competição.</p>
+                    </div>
+                    <div class="actions-container">
+                        <form method="POST" action="{% url 'core:competicao_gerar_chaves' competicao.id %}"
+                            onsubmit="return confirm('Gerar novas chaves apagará as partidas existentes. Continuar?')">
+                            {% csrf_token %}
+                            <button type="submit" class="action-button primary-button">
+                                <i class="fas fa-random"></i> Gerar Chaves
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="bracket-wrapper glass-pane">
+                    <div id="bracket-root" data-api-url="{% url 'core:api_chaves_detalhes' competicao.id %}">
+                        <div class="loading-state">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Carregando chaves...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Detalhes da Partida -->
+    <div id="match-modal" class="modal">
+        <div class="modal-content match-modal-content glass-pane">
+            <span class="close-button">&times;</span>
+            <h2 id="match-modal-title">Detalhes da Partida</h2>
+
+            <div class="tabs">
+                <button class="tab-button active" data-tab="result">Resultado</button>
+                <button class="tab-button" data-tab="penalties">Penalidades</button>
+            </div>
+
+            <div id="tab-result" class="tab-content active">
+                <form id="match-result-form">
+                    <input type="hidden" id="match-id">
+                    <div class="match-teams-display">
+                        <div class="team-option" id="team-a-option">
+                            <input type="radio" name="winner" id="winner-a" value="">
+                            <label for="winner-a">
+                                <span id="team-a-name">Equipe A</span>
+                            </label>
+                        </div>
+                        <div class="vs-divider">VS</div>
+                        <div class="team-option" id="team-b-option">
+                            <input type="radio" name="winner" id="winner-b" value="">
+                            <label for="winner-b">
+                                <span id="team-b-name">Equipe B</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label>Status da Partida</label>
+                        <select id="match-status">
+                            <option value="agendada">Agendada</option>
+                            <option value="andamento">Em Andamento</option>
+                            <option value="finalizada">Finalizada</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Detalhes (Placar/Notas)</label>
+                        <textarea id="match-details" rows="3" placeholder="Ex: 2x1, Placar detalhado..."></textarea>
+                    </div>
+
+                    <button type="submit" class="action-button primary-button">Salvar Resultado</button>
+                </form>
+            </div>
+
+            <div id="tab-penalties" class="tab-content">
+                <div id="penalties-list">
+                    <!-- Lista de penalidades via JS -->
+                    <p>Carregando...</p>
+                </div>
+
+                <hr class="form-divider">
+                <h3>Adicionar Penalidade</h3>
+                <form id="add-penalty-form">
+                    <div class="form-group">
+                        <label>Equipe Alvo</label>
+                        <select id="penalty-team-select">
+                            <!-- Options via JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="penalty-type">
+                            <option value="advertencia">Advertência</option>
+                            <option value="perda_pontos">Perda de Pontos</option>
+                            <option value="desclassificacao">Desclassificação</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pontos a Deduzir</label>
+                        <input type="number" id="penalty-points" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Motivo</label>
+                        <textarea id="penalty-reason" required
+                            placeholder="Descreva o motivo da penalidade..."></textarea>
+                    </div>
+                    <button type="submit" class="action-button danger-button">Aplicar Penalidade</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="{% static 'js/chaves.js' %}"></script>
+</body>
+
+</html>

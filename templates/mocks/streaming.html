@@ -1,0 +1,70 @@
+<link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<style>
+    body {
+        background-color: transparent;
+        padding: 40px;
+    }
+
+    .video-placeholder {
+        background: #000;
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+        border: 2px solid #3b82f6;
+    }
+
+    .live-tag {
+        background: red;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-weight: bold;
+        position: absolute;
+        top: 10px;
+        left: 10px;
+    }
+
+    .chat-sidebar {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 12px;
+        height: 300px;
+    }
+</style>
+</head>
+
+<body>
+    <h1><i class="fas fa-video"></i> Acompanhamento Online (RF-017)</h1>
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+        <div>
+            <div class="video-placeholder" style="position: relative;">
+                <span class="live-tag">AO VIVO</span>
+                <i class="fas fa-play-circle" style="font-size: 5rem; opacity: 0.5;"></i>
+                <p>Simulação Player Automático (Youtube/Twitch API)</p>
+            </div>
+            <div class="glass-pane" style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                <h3>Placar em Tempo Real</h3>
+                <p>Equipe Fox: 150 pts | Equipe Wolf: 120 pts</p>
+            </div>
+        </div>
+        <div class="chat-sidebar">
+            <h3>Chat ao Vivo</h3>
+            <p><strong>Usuário1:</strong> Go Fox!</p>
+            <p><strong>Usuário2:</strong> Wolf vai virar!</p>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+
+</html>

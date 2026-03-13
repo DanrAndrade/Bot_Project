@@ -1,0 +1,44 @@
+<link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<style>
+    body {
+        background-color: transparent;
+        padding: 40px;
+    }
+
+    .cert-preview {
+        border: 10px solid #f59e0b;
+        padding: 40px;
+        text-align: center;
+        background: #fff;
+        color: #333;
+        margin-top: 20px;
+    }
+</style>
+</head>
+
+<body>
+    <h1><i class="fas fa-certificate"></i> Emissão de Certificados (RF-023)</h1>
+    <div class="glass-pane" style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px;">
+        <p>Gere certificados personalizados em PDF automaticamente para todos os participantes.</p>
+        <button class="btn"
+            style="background: #10b981; color: white; padding: 10px 20px; border: none; border-radius: 8px;">Gerar Lote
+            de Certificados (PDF)</button>
+
+        <div class="cert-preview">
+            <h2 style="font-family: serif; font-size: 2.5rem;">CERTIFICADO</h2>
+            <p>Certificamos que <strong>João da Silva</strong> participou como competidor na modalidade <strong>Sumô de
+                    Robôs</strong>.</p>
+            <p style="margin-top: 50px; font-style: italic;">Assinado por: Coordenação BotScore</p>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+
+</html>

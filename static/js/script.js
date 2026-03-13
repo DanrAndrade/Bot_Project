@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
 
     // ==================================================================
     // SUA LÓGICA ORIGINAL (PRIORIDADE MÁXIMA)
@@ -22,11 +22,11 @@ document.addEventListener('DOMContentLoaded', function() {
             hamburger.setAttribute('aria-expanded', isOpened);
         });
     }
-    
+
     const darkModeToggle = document.getElementById('dark-mode-toggle');
     const mainBody = document.getElementById('page-body');
 
-    if(darkModeToggle && mainBody) {
+    if (darkModeToggle && mainBody) {
         const icon = darkModeToggle.querySelector('i');
 
         const enableLightMode = () => {
@@ -59,19 +59,19 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==================================================================
     // ANIMAÇÕES E EFEITOS (ISOLADOS PARA NÃO CAUSAR CONFLITO)
     // ==================================================================
-    
+
     try {
         gsap.registerPlugin(ScrollTrigger);
 
         if (document.querySelector('.hero-title')) {
             const tl = gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.5 } });
             tl.from('.hero-title .word', { y: '110%', stagger: 0.1, duration: 1.2 })
-              .from('.hero-subtitle', { opacity: 0, y: 20 }, "-=1")
-              .from('.hero-3d-viewer', { opacity: 0, scale: 0.9 }, "-=1");
+                .from('.hero-subtitle', { opacity: 0, y: 20 }, "-=1")
+                .from('.hero-3d-viewer', { opacity: 0, scale: 0.9 }, "-=1");
         }
 
         const scrollElements = document.querySelectorAll(
-            '.section-tag, .section-title, .project-description, .cta-title, .cta-button, .contact-text, .placar-header, .placar-pane'
+            '.section-tag, .project-description, .cta-title, .cta-button, .contact-text, .placar-header, .placar-pane'
         );
         scrollElements.forEach(el => {
             gsap.from(el, {
@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const featureItems = document.querySelectorAll('.feature-item');
         const descriptionText = document.getElementById('feature-description-text');
         if (featureItems.length > 0 && descriptionText) {
-             const updateFeatureDisplay = (item) => {
+            const updateFeatureDisplay = (item) => {
                 if (!item || item.classList.contains('active')) return;
                 featureItems.forEach(el => el.classList.remove('active'));
                 item.classList.add('active');
@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 });
             };
-            if(featureItems[0]) {
+            if (featureItems[0]) {
                 featureItems[0].classList.add('active');
                 descriptionText.innerText = featureItems[0].getAttribute('data-text');
             }

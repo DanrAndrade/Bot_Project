@@ -1,23 +1,21 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Votação | Plataforma Robótica IFBA</title>
-
     <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
-    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/voto.css' %}">
 </head>
+
 <body id="page-body">
 
     <div class="background-aurora">
@@ -26,7 +24,7 @@
         <div class="aurora-shape shape-3"></div>
     </div>
 
-    <header class="main-header" id="main-header">
+    <header class="main-header scrolled" id="main-header">
         <div class="container">
             <a href="{% url 'core:index_publica' %}" class="logo">
                 <img src="{% static 'assets/logo.svg' %}" alt="Logo Plataforma Robótica IFBA">
@@ -40,12 +38,14 @@
                 <a href="{% url 'core:login' %}" class="login-link-mobile">Login</a>
             </nav>
             <div class="header-actions">
-                <button id="dark-mode-toggle" class="theme-toggle" aria-label="Alternar modo escuro">
-                    <i class="fa-solid fa-sun"></i>
+                <button id="dark-mode-toggle" class="theme-toggle" aria-label="Alternar modo escuro"
+                    style="display: none;">
+                    <i class="fa-solid fa-moon"></i>
                 </button>
                 <a href="{% url 'core:login' %}" class="login-link">Login</a>
             </div>
-            <button class="hamburger" id="hamburger-menu" aria-label="Abrir menu" aria-controls="main-nav" aria-expanded="false">
+            <button class="hamburger" id="hamburger-menu" aria-label="Abrir menu" aria-controls="main-nav"
+                aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -53,26 +53,28 @@
         </div>
     </header>
 
-    <main>
+    <main style="padding-top: 120px;">
         <section class="voting-section">
             <div class="container">
                 <div class="voting-header">
-                    <h1 class="voting-title">Votação do Público</h1>
-                    <p class="voting-subtitle">Escolha seu favorito para vencer a disputa! Seu voto ajuda a eleger o time mais popular da competição.</p>
+                    <h1 class="voting-title section-title" style="margin-bottom: 10px;">Votação do Público</h1>
+                    <p class="voting-subtitle section-subtitle">Escolha seu favorito para vencer a disputa! Seu voto
+                        ajuda a eleger o time mais popular da competição.</p>
                 </div>
 
                 <div class="disputes-container" id="disputes-container">
-                    </div>
+                    <!-- Cards de disputa serão injetados via JS -->
+                </div>
             </div>
         </section>
     </main>
 
     <footer class="main-footer">
         <div class="container">
-            <p>© 2025 Plataforma de Robótica — Instituto Federal da Bahia</p>
+            <p>© 2026 Plataforma de Robótica — Instituto Federal da Bahia</p>
         </div>
     </footer>
-    
+
     <div vw class="enabled">
         <div vw-access-button class="active"></div>
         <div vw-plugin-wrapper>
@@ -88,4 +90,5 @@
     <script src="{% static 'js/script.js' %}"></script>
     <script src="{% static 'js/voto.js' %}"></script>
 </body>
+
 </html>

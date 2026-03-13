@@ -1,0 +1,315 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palpites | BotScore</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .palpites-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .partidas-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .partida-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .partida-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .confronto {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 2rem;
+            align-items: center;
+            margin: 1.5rem 0;
+        }
+
+        .equipe {
+            text-align: center;
+            cursor: pointer;
+            padding: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .equipe:hover {
+            background: #f3f4f6;
+        }
+
+        .equipe.selecionada {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .equipe-nome {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .vs {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #6b7280;
+        }
+
+        .btn-palpitar {
+            width: 100%;
+            padding: 1rem;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-palpitar:hover {
+            background: #059669;
+        }
+
+        .btn-palpitar:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .ranking-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .ranking-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .ranking-table th {
+            background: #3b82f6;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .ranking-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .ranking-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .posicao {
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+
+        .medalha {
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="palpites-container">
+        <h1><i class="fas fa-trophy"></i> Sistema de Palpites</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="mudarTab('disponiveis')">Partidas Disponíveis</button>
+            <button class="tab" onclick="mudarTab('meus')">Meus Palpites</button>
+            <button class="tab" onclick="mudarTab('ranking')">Ranking</button>
+        </div>
+
+        <div id="tabDisponiveis" class="tab-content">
+            <div class="partidas-list" id="partidasDisponiveis"></div>
+        </div>
+
+        <div id="tabMeus" class="tab-content" style="display: none;">
+            <div class="partidas-list" id="meusPalpites"></div>
+        </div>
+
+        <div id="tabRanking" class="tab-content" style="display: none;">
+            <div class="ranking-table" id="rankingTable"></div>
+        </div>
+    </div>
+
+    <script>
+        let palpiteSelecionado = {};
+
+        async function carregarPartidas() {
+            try {
+                const response = await fetch('/api/mobile/palpites/disponiveis/', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                const data = await response.json();
+                exibirPartidas(data);
+            } catch (error) {
+                console.error('Erro:', error);
+            }
+        }
+
+        function exibirPartidas(partidas) {
+            const container = document.getElementById('partidasDisponiveis');
+            container.innerHTML = partidas.map(p => `
+                <div class="partida-card">
+                    <div class="partida-header">
+                        <div>
+                            <strong>${p.competicao_nome}</strong><br>
+                            <small>Rodada ${p.rodada} - Partida ${p.numero_partida}</small>
+                        </div>
+                        <div>${new Date(p.data_hora).toLocaleString('pt-BR')}</div>
+                    </div>
+                    <div class="confronto">
+                        <div class="equipe" onclick="selecionarEquipe(${p.id}, ${p.equipe_a_id})">
+                            <div class="equipe-nome">${p.equipe_a_nome}</div>
+                        </div>
+                        <div class="vs">VS</div>
+                        <div class="equipe" onclick="selecionarEquipe(${p.id}, ${p.equipe_b_id})">
+                            <div class="equipe-nome">${p.equipe_b_nome}</div>
+                        </div>
+                    </div>
+                    <button class="btn-palpitar" onclick="enviarPalpite(${p.id})" id="btn-${p.id}" disabled>
+                        Confirmar Palpite
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function selecionarEquipe(partidaId, equipeId) {
+            const card = event.currentTarget.closest('.partida-card');
+            card.querySelectorAll('.equipe').forEach(e => e.classList.remove('selecionada'));
+            event.currentTarget.classList.add('selecionada');
+
+            palpiteSelecionado[partidaId] = equipeId;
+            document.getElementById(`btn-${partidaId}`).disabled = false;
+        }
+
+        async function enviarPalpite(partidaId) {
+            const equipeId = palpiteSelecionado[partidaId];
+            if (!equipeId) return;
+
+            try {
+                const response = await fetch('/api/mobile/palpites/', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        partida: partidaId,
+                        vencedor_apostado: equipeId
+                    })
+                });
+
+                if (response.ok) {
+                    alert('Palpite registrado com sucesso!');
+                    carregarPartidas();
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+            }
+        }
+
+        async function carregarRanking() {
+            try {
+                const response = await fetch('/api/mobile/palpites/ranking/');
+                const data = await response.json();
+                exibirRanking(data);
+            } catch (error) {
+                console.error('Erro:', error);
+            }
+        }
+
+        function exibirRanking(ranking) {
+            const container = document.getElementById('rankingTable');
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Torcedor</th>
+                            <th>Acertos</th>
+                            <th>Total</th>
+                            <th>Taxa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ranking.map((r, i) => `
+                            <tr>
+                                <td class="posicao">
+                                    ${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}
+                                </td>
+                                <td>${r.usuario}</td>
+                                <td>${r.acertos}</td>
+                                <td>${r.total}</td>
+                                <td>${r.taxa_acerto}%</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function mudarTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+
+            event.target.classList.add('active');
+
+            if (tab === 'disponiveis') {
+                document.getElementById('tabDisponiveis').style.display = 'block';
+                carregarPartidas();
+            } else if (tab === 'ranking') {
+                document.getElementById('tabRanking').style.display = 'block';
+                carregarRanking();
+            }
+        }
+
+        carregarPartidas();
+    </script>
+</body>
+
+</html>

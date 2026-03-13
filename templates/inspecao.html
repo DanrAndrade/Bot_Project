@@ -1,0 +1,171 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspeção Técnica</title>
+    <link rel="icon" href="{% static 'assets/iconlogo.svg' %}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/equipes.css' %}"> <!-- Reusing styles -->
+    <style>
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .status-badge.status-pendente {
+            background: #f39c12;
+            color: #fff;
+        }
+
+        .status-badge.status-aprovado {
+            background: #2ecc71;
+            color: #fff;
+        }
+
+        .status-badge.status-reprovado {
+            background: #e74c3c;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body id="page-body">
+
+    <main>
+        <section class="equipes-section">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="section-title">Inspeção Técnica</h1>
+                    <p class="section-subtitle">Realize a pesagem e verificação das equipes antes da competição.</p>
+                </div>
+
+                <div class="filter-bar">
+                    <select id="comp-filter" class="filter-select">
+                        <option value="all">Todas as Competições Ativas</option>
+                        {% for comp in competicoes %}
+                        <option value="{{ comp.id }}">{{ comp.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="teams-list-container glass-pane">
+                    <div class="table-responsive">
+                        <table class="teams-table" id="inspecao-table"
+                            data-api-url="{% url 'core:api_registrar_inspecao' %}">
+                            <thead>
+                                <tr>
+                                    <th>Competição</th>
+                                    <th>Equipe</th>
+                                    <th>Peso (Kg)</th>
+                                    <th>Dimensões</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inspecao-table-body">
+                                {% for insp in inspecoes %}
+                                <tr data-comp-id="{{ insp.competicao.id }}" data-equipe-id="{{ insp.equipe.id }}"
+                                    data-id="{{ insp.id }}">
+                                    <td data-label="Competição">{{ insp.competicao.nome }}</td>
+                                    <td data-label="Equipe">{{ insp.equipe.nome }}</td>
+                                    <td data-label="Peso">{{ insp.peso_medido|default:"-" }}</td>
+                                    <td data-label="Dimensões">{% if insp.dimensoes_ok %}<i
+                                            class="fas fa-check text-success"></i>{% else %}<i
+                                            class="fas fa-times text-danger"></i>{% endif %}</td>
+                                    <td data-label="Status">
+                                        <span class="status-badge status-{{ insp.status }}">{{ insp.get_status_display
+                                            }}</span>
+                                    </td>
+                                    <td class="action-buttons-cell" data-label="Ações">
+                                        <button class="action-icon-button inspect-button" data-id="{{ insp.id }}"
+                                            data-comp-id="{{ insp.competicao.id }}"
+                                            data-equipe-id="{{ insp.equipe.id }}"
+                                            data-weight="{{ insp.peso_medido|default:'' }}"
+                                            data-dim="{{ insp.dimensoes_ok|yesno:'true,false' }}"
+                                            data-status="{{ insp.status }}" data-obs="{{ insp.observacoes|default:'' }}"
+                                            title="Realizar Inspeção"><i class="fas fa-clipboard-list"></i></button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 20px;">Nenhuma inspeção pendente
+                                        ou registrada. (Certifique-se que as equipes estão inscritas)</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="inspecao-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="inspecao-modal-title">Realizar Inspeção</h2>
+            <form id="inspecao-form">
+                <input type="hidden" id="insp-comp-id">
+                <input type="hidden" id="insp-equipe-id">
+
+                <div class="form-group">
+                    <label for="insp-weight">Peso Medido (Kg)</label>
+                    <input type="number" step="0.01" id="insp-weight" name="peso">
+                </div>
+
+                <div class="form-group">
+                    <label>Verificação de Dimensões/Regras</label>
+                    <label class="checkbox-label"
+                        style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="insp-dimensoes" style="width: 20px; height: 20px;">
+                        <span>Dimensões e Construção OK?</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="insp-obs">Observações</label>
+                    <textarea id="insp-obs" rows="3"></textarea>
+                </div>
+
+                <div class="modal-actions"
+                    style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="action-button danger-button" id="btn-reprovar">Reprovar</button>
+                    <button type="button" class="action-button primary-button" id="btn-aprovar">Aprovar</button>
+                </div>
+                <p style="font-size: 0.8rem; opacity: 0.7; margin-top: 10px; text-align: center;">Salva automaticamente
+                    ao clicar em Aprovar ou Reprovar.</p>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="{% static 'js/inspecao.js' %}"></script>
+</body>
+
+</html>

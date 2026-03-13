@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,6 +15,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/competicoes.css' %}">
 </head>
+
 <body id="page-body">
 
     <main>
@@ -25,19 +27,20 @@
                         <p class="section-subtitle">Crie, edite e organize as competições da plataforma.</p>
                     </div>
                     <div class="actions-container">
-                        <button class="action-button primary-button" id="open-create-competition-modal"><i class="fas fa-plus"></i> Nova Competição</button>
+                        <button class="action-button primary-button" id="open-create-competition-modal"><i
+                                class="fas fa-plus"></i> Nova Competição</button>
                     </div>
                 </div>
 
                 <div class="competitions-list-container glass-pane">
                     <div class="table-responsive">
                         <table class="data-table" id="competitions-table"
-                               data-delete-url-template="{% url 'core:competicao_deletar' 0 %}"
-                               data-toggle-url-template="{% url 'core:competicao_toggle_status' 0 %}"
-                               data-details-url-template="{% url 'core:competicao_detalhes' 0 %}"
-                               data-edit-url-template="{% url 'core:competicao_editar' 0 %}"
-                               data-params-details-url-template="{% url 'core:competicao_parametros_detalhes' 0 %}"
-                               data-params-save-url-template="{% url 'core:competicao_parametros_salvar' 0 %}">
+                            data-delete-url-template="{% url 'core:competicao_deletar' 0 %}"
+                            data-toggle-url-template="{% url 'core:competicao_toggle_status' 0 %}"
+                            data-details-url-template="{% url 'core:competicao_detalhes' 0 %}"
+                            data-edit-url-template="{% url 'core:competicao_editar' 0 %}"
+                            data-params-details-url-template="{% url 'core:competicao_parametros_detalhes' 0 %}"
+                            data-params-save-url-template="{% url 'core:competicao_parametros_salvar' 0 %}">
                             <thead>
                                 <tr>
                                     <th>Nome</th>
@@ -52,16 +55,30 @@
                                     <td data-label="Nome">{{ comp.nome }}</td>
                                     <td data-label="Data">{{ comp.data|date:"d/m/Y" }}</td>
                                     <td data-label="Status">
-                                        <span class="status-badge status-{{ comp.status }}">{{ comp.get_status_display }}</span>
+                                        <span class="status-badge status-{{ comp.status }}">
+                                            {{ comp.get_status_display }}
+                                        </span>
                                     </td>
                                     <td class="action-buttons-cell" data-label="Ações">
-                                        <button class="action-icon-button edit-competition-button" data-id="{{ comp.id }}" title="Editar Competição"><i class="fas fa-edit"></i></button>
-                                        <button class="action-icon-button params-competition-button" data-id="{{ comp.id }}" title="Definir Parâmetros Detalhados"><i class="fas fa-cog"></i></button>
+                                        {% comment %}
+                                        <a href="{% url 'core:competicao_visualizar_chaves' comp.id %}"
+                                            class="action-icon-button" title="Ver Chaves"><i
+                                                class="fas fa-sitemap"></i></a>
+                                        {% endcomment %}
+                                        <button class="action-icon-button edit-competition-button"
+                                            data-id="{{ comp.id }}" title="Editar Competição"><i
+                                                class="fas fa-edit"></i></button>
+                                        <button class="action-icon-button params-competition-button"
+                                            data-id="{{ comp.id }}" title="Definir Parâmetros Detalhados"><i
+                                                class="fas fa-cog"></i></button>
                                         <label class="toggle-switch">
-                                            <input type="checkbox" class="toggle-status-input" data-id="{{ comp.id }}" {% if comp.status == 'active' %}checked{% endif %}>
+                                            <input type="checkbox" class="toggle-status-input" data-id="{{ comp.id }}"
+                                                {% if 'active' in comp.status %}checked{% endif %}>
                                             <span class="slider round"></span>
                                         </label>
-                                        <button class="action-icon-button delete-competition-button" data-id="{{ comp.id }}" title="Excluir Competição"><i class="fas fa-trash-alt"></i></button>
+                                        <button class="action-icon-button delete-competition-button"
+                                            data-id="{{ comp.id }}" title="Excluir Competição"><i
+                                                class="fas fa-trash-alt"></i></button>
                                     </td>
                                 </tr>
                                 {% empty %}
@@ -84,7 +101,7 @@
             <span class="close-button">&times;</span>
             <h2 id="modal-title">Criar Nova Competição</h2>
             <form id="competition-form" method="POST" action="{% url 'core:competicao_criar' %}"
-                  data-create-url="{% url 'core:competicao_criar' %}">
+                data-create-url="{% url 'core:competicao_criar' %}">
                 {% csrf_token %}
                 <input type="hidden" id="competition-id" name="competicao_id">
                 <div class="form-group">
@@ -107,7 +124,7 @@
                         <select id="competition-modality-select" name="modalidade_id" required>
                             <option value="">Selecione...</option>
                             {% for mod in modalidades_disponiveis %}
-                                <option value="{{ mod.id }}">{{ mod.nome }}</option>
+                            <option value="{{ mod.id }}">{{ mod.nome }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -115,15 +132,16 @@
                         <label>Equipes Participantes</label>
                         <div class="checkbox-group" id="competition-participating-teams">
                             <ul>
-                            {% for equipe in equipes_disponiveis %}
+                                {% for equipe in equipes_disponiveis %}
                                 <li>
                                     <label>
-                                        <input type="checkbox" name="participantes" value="{{ equipe.id }}"> {{ equipe.nome }}
+                                        <input type="checkbox" name="participantes" value="{{ equipe.id }}"> {{
+                                        equipe.nome }}
                                     </label>
                                 </li>
-                            {% empty %}
+                                {% empty %}
                                 <li>Nenhuma equipe ativa cadastrada.</li>
-                            {% endfor %}
+                                {% endfor %}
                             </ul>
                         </div>
                     </div>
@@ -139,7 +157,8 @@
             <h2 id="params-modal-title">Parâmetros: <span id="current-competition-name-params"></span></h2>
             <form id="params-form" method="POST" action="">
                 {% csrf_token %}
-                <input type="hidden" id="params-competition-id"> <div class="form-group">
+                <input type="hidden" id="params-competition-id">
+                <div class="form-group">
                     <label for="param-rules-description">Descrição das Regras Específicas</label>
                     <textarea id="param-rules-description" name="regras_descricao_extra" rows="4"></textarea>
                 </div>
@@ -174,4 +193,5 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="{% static 'js/competicoes_django.js' %}"></script>
 </body>
+
 </html>

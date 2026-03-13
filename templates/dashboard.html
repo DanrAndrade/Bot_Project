@@ -1,24 +1,138 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=1.3">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
 </head>
+
 <body id="page-body">
+    <div class="background-aurora">
+        <div class="aurora-shape shape-1"></div>
+        <div class="aurora-shape shape-2"></div>
+        <div class="aurora-shape shape-3"></div>
+    </div>
     <main>
         <section class="dashboard-section">
-            <div class="container">
-                <div class="dashboard-header">
-                    <h1 class="dashboard-title">Dashboard</h1>
-                    <p class="dashboard-subtitle">Bem-vindo(a). Aqui está um resumo da sua plataforma.</p>
+            <div class="container container-dashboard">
+                <div class="page-header">
+                    <div class="title-container">
+                        <h1 class="section-title">Dashboard</h1>
+                        <p class="section-subtitle">Visão geral e métricas da Plataforma Robótica IFBA.</p>
+                    </div>
                 </div>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card glass-pane">
+                        <div class="kpi-icon"><i class="fas fa-flag-checkered"></i></div>
+                        <div class="kpi-data">
+                            <h3>{{ kpis.competicoes_ativas|default:"0" }}</h3>
+                            <p>Competições Ativas</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass-pane">
+                        <div class="kpi-icon"><i class="fas fa-robot"></i></div>
+                        <div class="kpi-data">
+                            <h3>{{ kpis.total_equipes|default:"0" }}</h3>
+                            <p>Equipes Ativas</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass-pane">
+                        <div class="kpi-icon"><i class="fas fa-gamepad"></i></div>
+                        <div class="kpi-data">
+                            <h3>{{ kpis.total_modalidades|default:"0" }}</h3>
+                            <p>Modalidades</p>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass-pane">
+                        <div class="kpi-icon"><i class="fas fa-vote-yea"></i></div>
+                        <div class="kpi-data">
+                            <h3>{{ kpis.total_votos|default:"0" }}</h3>
+                            <p>Votos Públicos</p>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- Painel Inferior -->
+                <div class="dashboard-bottom-grid">
+
+                    <!-- Coluna Esquerda: Próximas Competições & Ações -->
+                    <div class="left-panel">
+                        <div class="dashboard-card glass-pane upcoming-card">
+                            <h2 class="card-title"><i class="fas fa-calendar-alt"></i> Próximas Competições</h2>
+                            {% if proximas_competicoes %}
+                            <div class="upcoming-list">
+                                {% for comp in proximas_competicoes %}
+                                <div class="upcoming-item">
+                                    <div class="upcoming-date">
+                                        <span class="day">{{ comp.data|date:"d" }}</span>
+                                        <span class="month">{{ comp.data|date:"M" }}</span>
+                                    </div>
+                                    <div class="upcoming-info">
+                                        <h4>{{ comp.nome }}</h4>
+                                        <p>{{ comp.get_status_display }}</p>
+                                    </div>
+                                    <a href="{% url 'core:gerenciar_chaves' comp.id %}" target="_blank"
+                                        class="action-icon-button" title="Ver Chaves"><i class="fas fa-sitemap"></i></a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="empty-state">Nenhuma competição ativa.</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="dashboard-card glass-pane actions-card">
+                            <h2 class="card-title"><i class="fas fa-bolt"></i> Ações Rápidas</h2>
+                            <div class="actions-grid">
+                                <a href="{% url 'core:gerenciar_competicoes' %}" class="quick-action-btn primary"><i
+                                        class="fas fa-plus"></i> Novas Competições</a>
+                                <a href="{% url 'core:lancar_pontos' %}" class="quick-action-btn secondary"><i
+                                        class="fas fa-clipboard-check"></i> Lançar Pontos</a>
+                                <a href="{% url 'core:telao_publico' %}" target="_parent"
+                                    class="quick-action-btn accent"><i class="fas fa-tv"></i> Telão Público</a>
+                                <a href="{% url 'core:placar_publico' %}" target="_parent"
+                                    class="quick-action-btn dark"><i class="fas fa-trophy"></i> Placar Geral</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna Direita: Top Equipes -->
+                    <div class="right-panel">
+                        <div class="dashboard-card glass-pane top-teams-card">
+                            <h2 class="card-title"><i class="fas fa-star text-warning"></i> Top 5 Equipes (Geral)</h2>
+                            {% if top_equipes %}
+                            <ul class="top-teams-list">
+                                {% for equipe in top_equipes %}
+                                <li>
+                                    <div class="rank">{{ forloop.counter }}</div>
+                                    <div class="team-info">
+                                        <h4>{{ equipe.nome }}</h4>
+                                    </div>
+                                    <div class="team-points">
+                                        <span>{{ equipe.pontos_totais|default:"0" }}</span> pts
+                                    </div>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p class="empty-state">Nenhuma equipe pontuada ainda.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
         </section>
     </main>
 </body>
+
 </html>

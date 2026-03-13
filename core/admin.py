@@ -1,7 +1,8 @@
 from django.contrib import admin
 from .models import (
     Modalidade, Criterio, Equipe, 
-    Integrante, Competicao, Pontuacao, VotoPublico
+    Integrante, Competicao, Pontuacao, VotoPublico,
+    Instituicao, PerfilUsuario, Partida, Penalidade
 )
 
 # Inline para Criterio (para aparecer dentro de Modalidade)
@@ -66,3 +67,31 @@ class PontuacaoAdmin(admin.ModelAdmin):
 class VotoPublicoAdmin(admin.ModelAdmin): # <-- AQUI ESTAVA O ERRO
     list_display = ('competicao', 'equipe', 'timestamp')
     list_filter = ('competicao', 'equipe')
+
+
+@admin.register(Instituicao)
+class InstituicaoAdmin(admin.ModelAdmin):
+    list_display = ('nome', 'tipo', 'cidade', 'estado')
+    list_filter = ('tipo', 'estado')
+    search_fields = ('nome', 'cidade')
+
+
+@admin.register(PerfilUsuario)
+class PerfilUsuarioAdmin(admin.ModelAdmin):
+    list_display = ('user', 'tipo_usuario', 'instituicao')
+    list_filter = ('tipo_usuario', 'instituicao')
+    search_fields = ('user__username', 'user__email')
+
+
+@admin.register(Partida)
+class PartidaAdmin(admin.ModelAdmin):
+    list_display = ('competicao', 'rodada', 'numero_partida', 'equipe_a', 'equipe_b', 'vencedor', 'status')
+    list_filter = ('competicao', 'rodada', 'status')
+    search_fields = ('competicao__nome', 'equipe_a__nome', 'equipe_b__nome')
+
+
+@admin.register(Penalidade)
+class PenalidadeAdmin(admin.ModelAdmin):
+    list_display = ('equipe', 'tipo', 'valor_pontos', 'competicao', 'motivo')
+    list_filter = ('competicao', 'tipo', 'equipe')
+    search_fields = ('equipe__nome', 'motivo')

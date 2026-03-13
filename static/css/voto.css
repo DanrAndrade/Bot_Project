@@ -1,7 +1,6 @@
 /* --- ESTILOS ESPECÍFICOS PARA A PÁGINA DE VOTAÇÃO --- */
 
 .voting-section {
-    padding-top: 150px;
     padding-bottom: 80px;
     min-height: 100vh;
 }
@@ -12,35 +11,23 @@
 }
 
 .voting-title {
-    font-family: var(--font-family-sans);
-    font-size: clamp(2.5rem, 6vw, 4rem);
-    font-weight: 900;
-    line-height: 1.1;
-    letter-spacing: -0.04em;
-    color: var(--color-text);
+    margin-bottom: 1rem;
 }
 
 .voting-subtitle {
-    font-family: var(--font-family-sans);
-    font-size: clamp(1rem, 2vw, 1.25rem);
-    color: #a0a0a0;
-    margin-top: 16px;
     max-width: 60ch;
     margin-left: auto;
     margin-right: auto;
-}
-body.light-mode .voting-subtitle {
-    color: 3c403;
 }
 
 /* LÓGICA DE LAYOUT REFEITA COM GRID */
 .disputes-container {
     display: grid;
     /* Usa auto-fill para não esticar o último item */
-    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-    gap: 30px;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 32px;
     max-width: 1200px;
-    margin: 0 auto;
+    margin: 40px auto 0;
 }
 
 .dispute-card {
@@ -49,23 +36,21 @@ body.light-mode .voting-subtitle {
     -webkit-backdrop-filter: blur(var(--glass-blur));
     border: 1px solid var(--color-border);
     border-radius: 24px;
-    padding: 32px;
+    padding: 40px;
     display: flex;
-    flex-direction: column; /* Essencial para o alinhamento interno */
-    gap: 20px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    flex-direction: column;
+    gap: 24px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
 .dispute-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    transform: translateY(-8px);
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 }
-body.light-mode .dispute-card:hover {
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
-}
-
 
 .dispute-modality {
     font-family: var(--font-family-mono);
@@ -73,95 +58,88 @@ body.light-mode .dispute-card:hover {
     color: var(--color-accent);
     text-align: center;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-size: 0.9rem;
-    padding: 8px;
-    background: rgba(59, 130, 246, 0.1);
-    border-radius: 8px;
-}
-body.light-mode .dispute-modality {
-    background: rgba(0, 82, 212, 0.1);
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+    padding: 10px;
+    background: rgba(59, 130, 246, 0.08);
+    border-radius: 12px;
+    border: 1px solid rgba(59, 130, 246, 0.2);
 }
 
 .teams-container {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-grow: 1; 
+    flex-direction: column;
+    gap: 12px;
+    flex-grow: 1;
 }
 
 .team-option {
-    flex: 1;
     padding: 20px;
-    border: 2px solid #444;
+    border: 2px solid rgba(255, 255, 255, 0.4);
     border-radius: 16px;
     text-align: center;
     cursor: pointer;
     transition: all 0.3s ease;
     font-family: var(--font-family-sans);
     font-weight: 700;
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     word-break: break-word;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 70px;
-}
-body.light-mode .team-option {
-    border-color: #ddd;
+    min-height: 60px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 .team-option:hover {
     border-color: var(--color-accent);
-    background-color: rgba(59, 130, 246, 0.05);
-}
-body.light-mode .team-option:hover {
-    background-color: rgba(0, 82, 212, 0.05);
+    background-color: rgba(59, 130, 246, 0.25);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
 }
 
 .team-option.selected {
     border-color: var(--color-accent);
-    background-color: var(--color-accent);
+    background: linear-gradient(135deg, var(--color-accent), #2563eb);
     color: white;
-    transform: scale(1.05);
-    box-shadow: 0 8px 20px rgba(0, 82, 212, 0.25);
+    transform: scale(1.02);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
 }
 
 .vs-separator {
-    font-family: var(--font-family-mono);
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #777;
-}
-body.light-mode .vs-separator {
-    color: #aaa;
+    display: none;
+    /* Escondido no novo layout vertical */
 }
 
 .vote-button {
     width: 100%;
-    padding: 16px;
-    font-size: 1.1rem;
+    padding: 18px;
+    font-size: 1rem;
     font-weight: 700;
     color: white;
-    background-color: #28a745;
+    background: linear-gradient(135deg, #10b981, #059669);
     border: none;
-    border-radius: 12px;
+    border-radius: 16px;
     cursor: pointer;
     transition: all 0.3s ease;
+    font-family: var(--font-family-sans);
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
 }
 
 .vote-button:hover {
     filter: brightness(1.1);
-    transform: scale(1.02);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
 }
 
 .vote-button:disabled {
-    background-color: #555;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.3);
     cursor: not-allowed;
-}
-body.light-mode .vote-button:disabled {
-    background-color: #aaa;
+    box-shadow: none;
 }
 
 .vote-success-overlay {
@@ -171,22 +149,38 @@ body.light-mode .vote-button:disabled {
     width: 100%;
     height: 100%;
     background: var(--glass-bg);
+    backdrop-filter: blur(12px);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 16px;
+    gap: 20px;
     opacity: 0;
     visibility: hidden;
-    z-index: 3;
+    z-index: 10;
 }
+
 .vote-success-overlay .icon {
-    font-size: 4rem;
-    color: #28a745;
+    font-size: 4.5rem;
+    color: #10b981;
+    filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.4));
 }
+
 .vote-success-overlay .message {
     font-family: var(--font-family-sans);
     font-weight: 700;
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     text-align: center;
+    padding: 0 20px;
+    line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+    .disputes-container {
+        grid-template-columns: 1fr;
+    }
+
+    .dispute-card {
+        padding: 30px 20px;
+    }
 }
